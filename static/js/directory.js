@@ -89,7 +89,8 @@
   const norm = (s) => " " + String(s).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim() + " ";
   const safeUrl = (u) => window.NG.safeUrl(u);
   const host = (u) => u.replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0];
-  const districtName = (d) => (lang() === "ne" && DATA && DATA.districts[d]) || d;
+  // In English, the official district name where the directory uses an older one ("Nawalpur").
+  const districtName = (d) => (lang() === "ne" ? DATA && DATA.districts[d] : DATA && DATA.districts_en && DATA.districts_en[d]) || d;
   const provinceName = (p) => (lang() === "ne" && PROVINCE_NE[p]) || p;
 
   function load() {
@@ -106,11 +107,12 @@
     for (const o of d.offices) {
       o._name = norm(`${o.n} ${o.e}`);
       o._starts = [norm(o.n), norm(o.e)];
-      o._hay = norm([o.n, o.e, o.k, o.d || "", d.districts[o.d] || "", o.p || "", PROVINCE_NE[o.p] || "",
+      o._hay = norm([o.n, o.e, ...(o.al || []), o.k, o.d || "", d.districts[o.d] || "", o.p || "", PROVINCE_NE[o.p] || "",
         o.l || "", o.w ? host(o.w) : "", CATEGORY[o.c] ? CATEGORY[o.c].en : ""].join(" "));
     }
-    // Places people name: districts and local levels, in both scripts, each with its district.
-    const places = [];
+    // Places people name: districts, their headquarters and local levels, in both scripts and
+    // every spelling, each with its district (from nepal-locations; built from the offices if absent).
+    const places = (d.places || []).map(([name, district]) => [norm(name).trim(), district]);
     for (const [en, ne] of Object.entries(d.districts)) places.push([norm(en).trim(), en], [norm(ne).trim(), en]);
     for (const o of d.offices) {
       if (o.c !== "local" || !o.d) continue;
@@ -186,7 +188,10 @@
 
   function dateText(r) {
     if (!r) return "";
-    if (lang() === "ne") return digits(r);
+    if (lang() === "ne") {
+      const bs = window.NG_BS && window.NG_BS.toBS(new Date(`${r}T12:00:00+05:45`));
+      return bs ? window.NG_BS.format(bs, "ne") : digits(r);
+    }
     const d = new Date(`${r}T00:00:00`);
     return isNaN(d) ? r : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   }
@@ -238,7 +243,8 @@
     const ne = lang() === "ne";
     const place = [o.d ? districtName(o.d) : "", o.p ? provinceName(o.p) : ""].filter(Boolean).join(", ");
     const kind = ne ? (CATEGORY[o.c] ? tr(CATEGORY[o.c]) : "") : o.k;
-    const meta = [kind, place].filter(Boolean).join(", ");
+    const wards = o.wd ? (lang() === "ne" ? `${digits(o.wd)} वडा` : `${o.wd} wards`) : "";
+    const meta = [[kind, place].filter(Boolean).join(", "), wards].filter(Boolean).join(" · ");
     const call = (o.ph || []).concat(o.tf || []).find((line) => line[1]);
 
     const actions = [

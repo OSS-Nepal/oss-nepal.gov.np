@@ -102,11 +102,18 @@
   document.addEventListener("ng:lang", () => { if (ready) { fillFilters(current()); render(); } });
 
   count.textContent = tr(T.loading);
+  // Apply the filters in the address; again when only the "#…" part changes (a link from the chat).
+  function fromAddress() {
+    const p = new URLSearchParams(location.hash.length > 1 ? location.hash.slice(1) : location.search);
+    q.value = p.get("find") || "";
+    const byDistrict = D.districts();
+    const d = p.get("district") || "";
+    fillFilters({ c: p.get("level") || "", p: p.get("province") || (d && byDistrict[d]) || "", d });
+    run();
+  }
   D.load().then(() => {
     ready = true;
-    const byDistrict = D.districts();
-    const d = params.get("district") || "";
-    fillFilters({ c: params.get("level") || "", p: params.get("province") || (d && byDistrict[d]) || "", d });
-    run();
+    fromAddress();
+    window.addEventListener("hashchange", fromAddress);
   }).catch(() => { count.textContent = tr(T.failed); });
 })();
