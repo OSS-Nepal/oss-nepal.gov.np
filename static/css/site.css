@@ -1,5 +1,6 @@
 /* Nepal.gov.np: premium front door to the Government of Nepal.
-   Serif display (Newsreader, with Tiro Devanagari for Nepali), Inter + Mukta for text.
+   Serif display (Newsreader, with Noto Serif Devanagari for Nepali), Inter + Noto Sans Devanagari for text.
+   Both Devanagari faces draw the Nepali forms of झ and ९ on pages marked lang="ne".
    White space, soft depth, pill controls. Flag blue for actions, flag crimson for detail. */
 
 :root {
@@ -19,8 +20,8 @@
   --tag-ink: #1556C2;
   --focus: #0B57D0;
 
-  --serif: "Newsreader", "Tiro Devanagari Hindi", Georgia, "Times New Roman", serif;
-  --sans: "Inter", "Mukta", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: "Newsreader", "Noto Serif Devanagari", Georgia, "Times New Roman", serif;
+  --sans: "Inter", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --wrap: 1200px;
   --narrow: 900px;
@@ -193,7 +194,7 @@ html[data-lang="ne"] .hero-sub { letter-spacing: 0; }
 }
 .idc-band { position: relative; display: flex; align-items: center; gap: 4%; height: 25%; padding: 0 6%; background: linear-gradient(90deg, #0A2A66, #153F92 60%, #0A2A66); color: #fff; }
 .idc-band .flag-wrap { height: 60%; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
-.idc-band b { display: block; font-family: "Tiro Devanagari Hindi", var(--serif); font-weight: 400; font-size: clamp(.95rem, .5rem + 1.3vw, 1.4rem); line-height: 1.15; }
+.idc-band b { display: block; font-family: "Noto Serif Devanagari", var(--serif); font-weight: 400; font-size: clamp(.95rem, .5rem + 1.3vw, 1.4rem); line-height: 1.15; }
 .idc-band span { display: block; font-size: clamp(.55rem, .4rem + .45vw, .78rem); opacity: .85; letter-spacing: .02em; }
 .idc-body { position: relative; display: grid; grid-template-columns: 25% 1fr; gap: 6%; padding: 5.5% 6%; }
 .idc-photo { aspect-ratio: .8; border-radius: 10px; background: linear-gradient(180deg, #D7E0EE, #C1CDE2); position: relative; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(10,42,102,.1); }
@@ -261,9 +262,9 @@ html[data-lang="ne"] .statement p { letter-spacing: 0; line-height: 1.32; font-s
 }
 .pp-cover::after { content: ""; position: absolute; top: 0; bottom: 0; left: 8%; width: 1px; background: rgba(0,0,0,.32); box-shadow: 1px 0 0 rgba(255,255,255,.07); }
 .foil { background: linear-gradient(120deg, #B48536 0%, #F7E4A8 28%, #C99B4A 48%, #FCEBB8 68%, #A57A2D 100%); -webkit-background-clip: text; background-clip: text; color: transparent; position: relative; }
-.pp-ne { font-family: "Tiro Devanagari Hindi", var(--serif); font-size: clamp(1.1rem, .7rem + 1.2vw, 1.6rem); line-height: 1.1; }
+.pp-ne { font-family: "Noto Serif Devanagari", var(--serif); font-size: clamp(1.1rem, .7rem + 1.2vw, 1.6rem); line-height: 1.1; }
 .pp-emblem { width: 48%; margin: 9% 0 8%; position: relative; filter: drop-shadow(0 1px 0 rgba(0,0,0,.35)); }
-.pp-title { font-family: "Tiro Devanagari Hindi", var(--serif); font-size: clamp(1rem, .6rem + 1.1vw, 1.45rem); line-height: 1.15; }
+.pp-title { font-family: "Noto Serif Devanagari", var(--serif); font-size: clamp(1rem, .6rem + 1.1vw, 1.45rem); line-height: 1.15; }
 .pp-en { font-family: var(--serif); font-size: clamp(.6rem, .4rem + .5vw, .82rem); letter-spacing: .32em; margin-top: 3%; padding-left: .32em; }
 .pp-chip { width: 16%; margin-top: 9%; position: relative; }
 .pp-small { width: 140px; }
@@ -1049,3 +1050,110 @@ html[data-lang="ne"] .reader-title { letter-spacing: 0; line-height: 1.3; }
 .guide .answer-note { margin-top: 18px; }
 .svc h3 a { color: inherit; text-decoration: none; }
 .svc h3 a:hover { text-decoration: underline; text-underline-offset: .2em; }
+
+/* ---------- Nepali touches ---------- */
+/* Today in Bikram Sambat, on the hero's photo */
+.hero-date { display: inline-flex; align-items: center; margin-bottom: 18px; padding: 7px 16px; border-radius: 999px;
+  background: rgba(255, 255, 255, .14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  color: #fff; font-size: .9375rem; font-weight: 500; letter-spacing: -0.005em; text-shadow: 0 1px 10px rgba(2, 14, 40, .35); }
+/* The footer's masthead line: today's date and the time in Nepal */
+.today { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 12px; margin-top: 18px; font-family: var(--serif); font-size: clamp(1.0625rem, 1rem + .35vw, 1.3rem); color: var(--ink-2); letter-spacing: -0.01em; }
+.today .sep { color: var(--line-2); }
+/* A woven Dhaka hem along the page's bottom edge */
+.site-footer { padding-bottom: 0; }
+.dhaka-hem { margin-top: clamp(80px, 9vw, 120px); line-height: 0; }
+.dhaka-hem svg { display: block; width: 100%; }
+/* The flag's sun turns while an answer is found */
+.thinking { display: flex; align-items: center; gap: 10px; background: none; -webkit-text-fill-color: currentColor; animation: none; }
+.thinking-text { background: linear-gradient(90deg, var(--ink-3) 35%, var(--ink) 50%, var(--ink-3) 65%) 0 0 / 300% 100%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: shimmer 1.6s linear infinite; }
+.thinking-sun { width: 22px; height: 22px; color: var(--crimson); flex: none; animation: sun-turn 6s linear infinite; }
+@keyframes sun-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .thinking-text, .thinking-sun { animation: none; } .thinking-text { -webkit-text-fill-color: currentColor; } }
+html.motion .hero-date { animation: sharpen-in .9s var(--ease-entrance) both; }
+html.motion:not(.fonts-ready) .hero-date { animation-play-state: paused; }
+/* Long button labels wrap on the narrowest phones instead of running off the screen. */
+@media (max-width: 400px) { .em-more .btn { white-space: normal; text-align: center; height: auto; min-height: 48px; padding-block: 12px; line-height: 1.35; } }
+
+/* On a national day or festival the hero's date carries the wish */
+.today-occasion { color: var(--crimson); }
+/* Coming public holidays, each on a calendar leaf */
+.live-stack { display: grid; gap: 20px; }
+.live-stack .live-panel { margin-top: 0; }
+.leaf-dot { width: 10px; height: 10px; border-radius: 3px; background: var(--crimson); box-shadow: 0 0 0 3px rgba(220, 20, 60, .16); }
+.holiday-list { list-style: none; margin-top: 6px; }
+.holiday { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); }
+.leaf { flex: none; width: 52px; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 1px 0 var(--line-2), 0 6px 14px -8px rgba(8, 24, 60, .25); text-align: center; }
+.leaf b { display: block; padding: 6px 0 2px; font-family: var(--serif); font-weight: 500; font-size: 1.35rem; line-height: 1.1; color: var(--ink); }
+.leaf small { display: block; padding: 2px 0 4px; background: var(--crimson); color: #fff; font-size: .6875rem; font-weight: 600; letter-spacing: .01em; }
+.holiday-text { min-width: 0; display: grid; gap: 2px; }
+.holiday-text b { font-weight: 600; font-size: .9375rem; line-height: 1.35; }
+.holiday-text b em { font-style: normal; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: #FDE8EC; color: #A3122C; font-size: .75rem; }
+.holiday-text small { font-size: .8125rem; color: var(--ink-3); line-height: 1.4; }
+.holiday.is-today .leaf { box-shadow: 0 0 0 2px var(--crimson); }
+.holiday-source { margin-top: 10px; font-size: .8125rem; }
+.holiday-source a { color: var(--ink-2); }
+.answer .holiday-list, .guide-widget .holiday-list { margin-top: 18px; }
+.guide-widget { margin-top: 22px; }
+.guide-widget .live-head { display: none; }
+
+/* The "अ" switch for romanised Nepali typing */
+.script-btn span { font-family: "Noto Sans Devanagari", var(--sans); font-size: 1.1875rem; font-weight: 600; line-height: 1; }
+.script-btn[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.script-btn[aria-pressed="true"]:hover { background: var(--navy-2); color: #fff; }
+
+/* The 404 page: the Danphe, Nepal's national bird */
+.danphe { width: clamp(160px, 22vw, 240px); aspect-ratio: 1; margin: 0 auto 30px; border-radius: 50%; overflow: hidden;
+  box-shadow: 0 0 0 8px #fff, 0 0 0 9px var(--line), var(--shadow-float); }
+.danphe img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
+.danphe-credit { margin-top: 36px; font-size: .75rem; color: var(--ink-3); }
+.danphe-credit a { color: inherit; }
+
+/* Today's date and the date converter (chat and /services/date/) */
+.date-card { margin-top: 20px; padding: 22px 24px; border-radius: 26px; background: var(--card); }
+.date-bs { font-family: var(--serif); font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.2rem); line-height: 1.15; letter-spacing: -0.02em; }
+.date-ad { margin-top: 6px; color: var(--ink-2); }
+.date-occasion { margin-top: 10px; font-weight: 600; color: var(--crimson); }
+.date-next { margin-top: 10px; font-size: .9375rem; color: var(--ink-2); }
+.converter { margin-top: 18px; padding: 20px 24px 18px; border-radius: 26px; background: #fff; box-shadow: inset 0 0 0 1px var(--line-2); }
+.converter h4 { margin: 0 0 6px; font-size: 1rem; font-weight: 600; }
+.conv-row { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); align-items: center; gap: 10px 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+.conv-row .conv-out { grid-column: 2; }
+.conv-row:first-of-type { border-top: 0; }
+.conv-label { font-size: .875rem; font-weight: 600; color: var(--ink-2); }
+.conv-date { justify-self: start; height: 44px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--card); color: var(--ink); font: inherit; font-size: .9375rem; }
+.conv-date:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.conv-selects { display: flex; flex-wrap: wrap; gap: 8px; }
+.conv-selects .dd { min-width: 0; }
+.conv-selects .dd-btn, .conv-selects .select { height: 44px; min-width: 5.5rem; font-size: .9375rem; }
+.conv-out { font-family: var(--serif); font-size: 1.125rem; color: var(--ink); }
+.conv-out::before { content: "→"; margin-right: 10px; color: var(--ink-3); font-family: var(--sans); }
+.conv-note { margin-top: 8px; font-size: .75rem; color: var(--ink-3); }
+@media (max-width: 640px) {
+  .conv-row { grid-template-columns: minmax(0, 1fr); }
+  .conv-row .conv-out { grid-column: 1; }
+}
+
+/* The hero's photos: a pause button, and the credit fading as it changes */
+.hero-pause { position: absolute; left: 22px; bottom: 14px; z-index: 2; width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 50%;
+  background: rgba(255, 255, 255, .16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); color: #fff; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.hero-pause:hover { background: rgba(255, 255, 255, .26); }
+.hero-pause[hidden] { display: none; }
+.hero-pause svg { width: 16px; height: 16px; }
+.hero-pause .i-play, .hero-pause[aria-pressed="true"] .i-pause { display: none; }
+.hero-pause[aria-pressed="true"] .i-play { display: block; }
+.photo-credit { transition: opacity .4s ease; }
+.photo-credit.is-changing { opacity: 0; }
+@media (max-width: 720px) { .hero-pause { left: 14px; bottom: 10px; width: 30px; height: 30px; } }
+/* While the hero's photo changes: the card goes deep blue, the old photo fades out, then the new one in */
+.hero-card.is-changing { background: #0B1735; }
+html.motion .hero-photo.is-leaving { opacity: 0; transition: opacity .45s ease; }
+
+/* A note under the ask box when the microphone can't be used */
+.omnibox { position: relative; }
+.omnibox:has(.mic-note:not([hidden])) { z-index: 6; }
+.mic-note { position: absolute; left: 50%; top: calc(100% + 10px); transform: translateX(-50%); z-index: 5; width: max-content; max-width: min(520px, calc(100vw - 40px));
+  padding: 10px 16px; border-radius: 16px; background: #06122B; color: #fff; font-size: .875rem; line-height: 1.45; text-align: center;
+  box-shadow: 0 12px 30px -12px rgba(6, 18, 43, .5); }
+.mic-note[hidden] { display: none; }
+.chat-composer .mic-note { top: auto; bottom: calc(100% + 10px); }

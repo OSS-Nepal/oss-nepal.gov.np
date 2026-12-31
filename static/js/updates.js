@@ -47,6 +47,8 @@
     if (days === 1) return ne ? "हिजो" : "Yesterday";
     if (days < 30) return ne ? `${digits(days)} दिन अगाडि` : `${days} days ago`;
     const d = new Date(iso);
+    const bs = ne && window.NG_BS ? window.NG_BS.toBS(d) : null;
+    if (bs) return window.NG_BS.format(bs, "ne");
     return ne ? digits(d.toISOString().slice(0, 10)) : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   }
 

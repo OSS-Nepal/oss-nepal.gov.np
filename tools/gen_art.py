@@ -383,8 +383,49 @@ def laurel():
 """
 
 
+def dhaka(cell=2):
+    """A band of Dhaka weave: a dense lattice of stepped diamonds between zigzag borders,
+    on the grid a loom makes, in the flag's crimson and blue with white and gold.
+    One repeat is drawn as an SVG pattern and tiled across the width."""
+    colours = {"K": "#071D4A", "R": "#DC143C", "W": "#FFFFFF", "G": "#E3A52F", "B": "#1F4FA8"}
+    P, H, MID = 14, 17, 8
+
+    def pick(x, y):
+        if y in (0, H - 1):
+            return "R"
+        if y in (1, 2) or y in (H - 3, H - 2):
+            outer = y in (1, H - 2)
+            k = x % 4
+            return "W" if (k == 1 or (outer and k in (0, 2))) else "K"
+        if y in (3, H - 4):
+            return "K"
+        cx = (P - 1) / 2
+        d = abs(x - cx) + abs(y - MID)
+        for limit, c in ((0.5, "W"), (1.5, "G"), (2.5, "R"), (3.5, "W"), (4.5, "R")):
+            if d <= limit:
+                return c
+        cx2 = cx + P / 2 if x > cx else cx - P / 2
+        d2 = abs(x - cx2) + abs(y - MID)
+        for limit, c in ((0.5, "G"), (1.5, "W"), (2.5, "B")):
+            if d2 <= limit:
+                return c
+        return "K"
+
+    rects = [f'<rect width="{P * cell}" height="{H * cell}" fill="{colours["K"]}"/>']
+    for y in range(H):
+        for x in range(P):
+            c = pick(x, y)
+            if c != "K":
+                rects.append(f'<rect x="{x * cell}" y="{y * cell}" width="{cell}" height="{cell}" fill="{colours[c]}"/>')
+    w, h = P * cell, H * cell
+    return (f'<svg class="dhaka" width="100%" height="{h}" aria-hidden="true" focusable="false" shape-rendering="crispEdges">'
+            f'<defs><pattern id="dhaka-weave" width="{w}" height="{h}" patternUnits="userSpaceOnUse">{"".join(rects)}</pattern></defs>'
+            f'<rect width="100%" height="{h}" fill="url(#dhaka-weave)"/></svg>\n')
+
+
 if __name__ == "__main__":
     PARTIALS.mkdir(parents=True, exist_ok=True)
+    (PARTIALS / "dhaka.html").write_text(dhaka())
     (PARTIALS / "flag.html").write_text(flag())
     (PARTIALS / "himalaya.html").write_text(himalaya())
     (PARTIALS / "seals.html").write_text(seals())

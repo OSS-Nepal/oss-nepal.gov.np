@@ -7,6 +7,78 @@
   const NG = window.NG;
   const { reducedMotion, esc, tr, lang } = NG;
 
+  /* ---------- Hero photos: round the country, one every few seconds ---------- */
+  // Today's photo comes with the page; the next one loads only when it's due, then fades in
+  // over the last. Moves only while the hero is on screen, the tab is visible and nobody has
+  // paused it. Stays still for reduced motion and data saver. The credit changes with it.
+  (function initHeroPhotos() {
+    const card = document.querySelector(".hero-card");
+    const listEl = document.getElementById("hero-photos");
+    const btn = card && card.querySelector("[data-hero-pause]");
+    let photos = [];
+    try { photos = JSON.parse(listEl ? listEl.textContent : "[]"); } catch (e) { photos = []; }
+    const saveData = navigator.connection && navigator.connection.saveData;
+    if (!card || photos.length < 2 || reducedMotion.matches || saveData) return;
+    const ROOT = document.documentElement.dataset.root || "./";
+    const credit = card.querySelector(".photo-credit");
+    const EVERY = 8000;
+    let index = 0, timer = null, inView = true, paused = false, busy = false;
+
+    btn.hidden = false;
+    const label = () => {
+      const l = document.documentElement.dataset.lang;
+      const text = paused ? (l === "ne" ? "तस्बिर चलाउनुहोस्" : "Play the photos") : (l === "ne" ? "तस्बिर रोक्नुहोस्" : "Pause the photos");
+      btn.setAttribute("aria-label", text);
+      btn.setAttribute("aria-pressed", String(paused));
+    };
+    label();
+
+    function creditFor(p) {
+      return `<span lang="en">${esc(p.place.en)}, ${esc(p.province.en)}.</span><span lang="ne">${esc(p.place.ne)}, ${esc(p.province.ne)}।</span> Photo: ${esc(p.author)}, <a href="${esc(p.page)}" rel="noopener">${esc(p.license)}</a>`;
+    }
+    function next() {
+      if (busy) return;
+      busy = true;
+      const p = photos[(index + 1) % photos.length];
+      const img = new Image();
+      img.className = "hero-photo";
+      img.alt = "";
+      img.decoding = "async";
+      img.sizes = "100vw";
+      img.style.objectPosition = p.position;
+      img.style.filter = `brightness(${p.brightness || 1})`;
+      img.srcset = `${ROOT}assets/img/photos/${p.slug}-1280.jpg 1280w, ${ROOT}assets/img/photos/${p.slug}-1920.jpg 1920w`;
+      img.src = `${ROOT}assets/img/photos/${p.slug}-1920.jpg`;
+      // A short dip, never a double exposure: the old photo fades to the card's deep blue,
+      // then the new one fades in and settles.
+      img.decode().then(() => new Promise((done) => {
+        const current = [...card.querySelectorAll(".hero-photo")];
+        card.classList.add("is-changing");
+        current.forEach((old) => old.classList.add("is-leaving"));
+        if (credit) credit.classList.add("is-changing");
+        setTimeout(() => {
+          current[current.length - 1].after(img);
+          current.forEach((old) => old.remove());
+          requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add("is-loaded")));
+          if (credit) { credit.innerHTML = creditFor(p); credit.classList.remove("is-changing"); }
+          index = (index + 1) % photos.length;
+          setTimeout(() => { card.classList.remove("is-changing"); done(); }, 1200);
+        }, 460);
+      })).catch(() => {}).finally(() => { busy = false; });
+    }
+    function sync() {
+      const run = inView && !paused && !document.hidden;
+      if (run && !timer) timer = setInterval(next, EVERY);
+      if (!run && timer) { clearInterval(timer); timer = null; }
+    }
+    btn.addEventListener("click", () => { paused = !paused; label(); sync(); });
+    document.addEventListener("visibilitychange", sync);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; sync(); }, { threshold: 0.25 }).observe(card);
+    }
+    sync();
+  })();
+
   /* ---------- Statement reveal ---------- */
   const paras = Array.from(document.querySelectorAll(".reveal"));
 

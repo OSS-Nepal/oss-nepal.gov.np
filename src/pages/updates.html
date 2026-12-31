@@ -32,7 +32,10 @@ scripts: updates.js, live.js
     <h2 class="display section-title" id="live-title"><span lang="en">Live from official sources.</span><span lang="ne">आधिकारिक स्रोतबाट प्रत्यक्ष।</span></h2>
     <div class="live-grid">
       <div class="live-panel" data-live-alerts data-limit="6" aria-live="polite"></div>
-      <div class="live-panel" data-live-rates aria-live="polite"></div>
+      <div class="live-stack">
+        <div class="live-panel" data-live-rates aria-live="polite"></div>
+        <div class="live-panel" data-holidays data-limit="5"></div>
+      </div>
     </div>
   </div>
 </section>

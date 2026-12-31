@@ -130,6 +130,7 @@ build.py                    static site builder (partials + front matter); also 
 tools/gen_art.py            generates the flag, office logo partials, laurel and mountain silhouettes
 tools/build_offices.py      turns the directory into static/data/offices.json and static/js/office-contacts.js
 data/govtech/               GovTech Nepal's directory data, copied unchanged (see SOURCE.md there)
+data/nepal-locations/       Nepal's provinces, districts and 753 local governments (MIT; see SOURCE.md there)
 src/layout.html             page shell
 src/404.html                the page for addresses that don't exist
 src/partials/               header, menu, footer, ask bar, chat page, statement icons, renders, generated SVGs
@@ -142,6 +143,10 @@ static/js/site.js           language, menu, the chat page, voice input, tilt, se
 static/js/directory.js      the office directory: loading, search, office cards
 static/js/offices.js        the Offices page
 static/js/motion.js         scenes that start when seen (the privacy card)
+static/js/bs.js             Bikram Sambat dates and Nepal time
+static/js/days.js           national days, festivals and public holidays (2083 list from the Home Ministry)
+static/js/roman.js          romanised Nepali typing for the ask boxes
+src/photos.json             the home page's photos, one a day, with their places and credits
 static/js/kb.js             what the chat knows: guides, topics, offices
 static/js/answer.js         how the chat decides: subject, task, and which kind of reply
 tools/chat_cases.json       questions the chat must handle, with the expected reply
@@ -161,7 +166,7 @@ site/                       build output: Nepali pages at the root, English unde
 
 Modelled on america.gov's layout, finish and motion, made Nepali:
 
-- **Hero:** a rounded card with a photo of Sagarmatha from the air, "Namaste, Nepal" in
+- **Hero:** a rounded card with a photo from a different part of Nepal each day, "Namaste, Nepal" in
   a large serif, a pill search box with voice input, and example questions drifting
   under it.
 - **Rendered objects** instead of stock imagery: a holographic National ID card, a
@@ -174,8 +179,34 @@ Modelled on america.gov's layout, finish and motion, made Nepali:
   (with a pause button); a night sky over the Himalaya, after america.gov's privacy card,
   with twinkling stars, beacons, a shooting star and a padlock that clicks shut; and a
   slowly scrolling wall of office logos.
-- **Footer:** a full-width "Nepal.gov.np" wordmark between two half-garlands of
-  rhododendron (लालीगुराँस, the national flower), as they ring the national emblem.
+- **Footer:** a full-width "Nepal.gov.np" wordmark with today's date and the time in
+  Nepal beneath it, two half-garlands of rhododendron (लालीगुराँस, the national flower),
+  as they ring the national emblem, and a hem of Dhaka weave along the bottom edge.
+- **Nepali touches:**
+  - Today's date in Bikram Sambat on the hero and in the footer, with Nepal time
+    (UTC+5:45). Older updates, exchange rates and contact dates are in BS on the Nepali
+    pages. `static/js/bs.js` holds the calendar.
+  - A band of Dhaka weave, drawn on the loom's grid in the flag's colours
+    (`tools/gen_art.py`), as the footer's hem and along the bottom of the share images.
+  - The flag's twelve-rayed sun turns while the chat finds an answer.
+  - The whole country on the home page: the photo moves between Sagarmatha, Bandipur's
+    sea of clouds, Patan, the Janaki Mandir, Rara Lake and Lumbini, a crossfade every
+    8 seconds, each credited with its place and province (`src/photos.json`). Today's
+    photo comes with the page; the next loads only when it's due. A pause button stops
+    it, and it stays still for reduced motion, data saver, a hidden tab or a hero
+    scrolled out of view.
+  - Today's date and a date converter: asking "what date is today", "आज कति गते" or
+    "convert AD to BS" gives today in BS and AD, the time in Nepal, any festival today
+    and the next public holiday, and converts dates both ways. It also has its own
+    page, `/services/date/`.
+  - National days and festivals: on the day, the hero wishes it ("तमु ल्होसारको
+    शुभकामना") and the footer names it. The coming public holidays, on calendar leaves,
+    are on the Updates page and answer "next public holiday" in the chat. They come
+    from the Ministry of Home Affairs' list for 2083 in `static/js/days.js`; add each
+    new year's list there when it's published.
+  - Romanised Nepali typing: the "अ" switch in every ask box turns "raahadaanee" into
+    राहदानी as you type, in the scheme people already use (`static/js/roman.js`).
+  - The 404 page has the Danphe, the national bird.
 - **Motion,** after america.gov:
   - Kept to a few moments, as on america.gov: nothing is hidden waiting for a scroll
     animation, so fast scrolling never shows blank or half-drawn sections.
@@ -185,11 +216,12 @@ Modelled on america.gov's layout, finish and motion, made Nepali:
     animations, where the browser has them).
   - Chat messages rise in, and pages cross-fade.
   - All of it is off for people who ask for reduced motion.
-- **Type:** Newsreader for display with Tiro Devanagari Hindi for Nepali headings, and
-  Inter with Mukta for text. **Colour:** navy from the flag's blue for actions, crimson
+- **Type:** Newsreader for display with Noto Serif Devanagari for Nepali headings, and
+  Inter with Noto Sans Devanagari for text. Both Devanagari faces draw the Nepali forms
+  of झ and ९ on text marked `lang="ne"`, not the Hindi ones. **Colour:** navy from the flag's blue for actions, crimson
   for small details, a gold gradient for the featured action.
-- **Language:** every string exists in English and Nepali, marked with `lang`. The
-  toggle swaps them without reloading and switches digits to Devanagari.
+- **Language:** every string exists in English and Nepali, marked with `lang`; each page
+  is built in both, with Devanagari digits on the Nepali pages.
 - **Logos:** each office's own mark from its website. Most use the national emblem;
   Nepal Police and the Electricity Authority have their own. The header keeps the flag,
   drawn to the Constitution's construction (Schedule 1, in `tools/gen_art.py`), so the
@@ -204,8 +236,17 @@ Modelled on america.gov's layout, finish and motion, made Nepali:
   go to them.
 - **Logos:** the offices' own marks; where each came from is in `static/img/logos/SOURCES.md`.
 - **Updates:** the [Nepal Government Updates Portal](https://nepal.gov.np/updates), fetched when the site is built. **Alerts:** [BIPAD](https://bipadportal.gov.np/), the government's disaster portal. **Exchange rates:** [Nepal Rastra Bank](https://www.nrb.org.np/forex/). The last two are read live in the browser.
-- **Photo:** Mount Everest as seen from Drukair, by shrimpo1967, edited by Papa Lima
-  Whiskey 2, CC BY-SA 2.0, via Wikimedia Commons. Stored in `static/img/photos/`.
+- **Photos,** from Wikimedia Commons, stored in `static/img/photos/`:
+  - Mount Everest as seen from Drukair, by shrimpo1967, edited by Papa Lima Whiskey 2, CC BY-SA 2.0.
+  - Bandipur, by Shrestha Aajib; Patan Durbar Square, by Bijay Chaurasia; Janaki Mandir,
+    by Aditya Pal; Rara Lake, by Chandra Chakradhar; Maya Devi Temple, Lumbini, by Gaurav
+    Bhandari; Himalayan monal (डाँफे), by Pratap Gurung. All CC BY-SA 4.0; links in
+    `src/photos.json` and on the 404 page.
+- **Public holidays:** the Ministry of Home Affairs' list for 2083, published 2082/11/18.
+- **Provinces, districts and local governments:** [nepal-locations](https://github.com/ma-nees/nepal-locations)
+  by Manish Sahani (MIT), from the federal affairs ministry, the National Statistics Office and
+  the Postal Services Department. It gives every local government one English name and its
+  ward count, and lets the search and the chat recognise every spelling of a place.
 
 ## License
 
@@ -218,4 +259,4 @@ These are not covered by it and belong to their owners:
 - **Updates** (`static/data/updates.json`, `static/data/feed.xml`): the Nepal
   Government Updates Portal.
 - **Logos** (`static/img/logos/`): the Government of Nepal and the offices named.
-- **Photo** of Mount Everest (`static/img/photos/`), from Wikimedia Commons: CC BY-SA 2.0, as credited above.
+- **Photos** (`static/img/photos/`), from Wikimedia Commons: CC BY-SA 2.0 and 4.0, as credited above.

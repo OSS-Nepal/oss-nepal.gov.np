@@ -114,11 +114,12 @@
       if (fit) return { start: i, end: i + n, fit };
     }
     // Written together or apart: "lok sewa" and "loksewa", "जन्म दर्ता" and "जन्मदर्ता".
+    // Only exact: a near miss of two joined words is chance ("to pay" is one letter from "today").
     const joined = tw.join("");
     if (joined.length >= 5) {
       for (let i = 0; i < qw.length; i++) {
-        if (n > 1) { const fit = wordMatch(qw[i], joined); if (fit) return { start: i, end: i + 1, fit }; }
-        if (i + 1 < qw.length) { const fit = wordMatch(qw[i] + qw[i + 1], joined); if (fit) return { start: i, end: i + 2, fit }; }
+        if (n > 1 && wordMatch(qw[i], joined) === 1) return { start: i, end: i + 1, fit: 1 };
+        if (i + 1 < qw.length && wordMatch(qw[i] + qw[i + 1], joined) === 1) return { start: i, end: i + 2, fit: 1 };
       }
     }
     return null;

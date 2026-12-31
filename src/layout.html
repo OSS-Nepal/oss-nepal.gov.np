@@ -13,7 +13,7 @@
 <link rel="alternate" type="application/rss+xml" title="Nepal.gov.np: updates" href="{{root}}updates/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Mukta:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Tiro+Devanagari+Hindi&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@400;500&display=swap">
 <link rel="stylesheet" href="{{root}}assets/css/site.css">
 <script>
   /* Each language has its own address: Nepali at /…/, English at /en/…/. ?lang=… opens the
@@ -37,7 +37,7 @@
     if (document.fonts && document.fonts.load) {
       Promise.race([
         Promise.all(l === "ne"
-          ? [document.fonts.load('400 64px "Tiro Devanagari Hindi"'), document.fonts.load('400 16px "Mukta"')]
+          ? [document.fonts.load('400 64px "Noto Serif Devanagari"'), document.fonts.load('400 16px "Noto Sans Devanagari"')]
           : [document.fonts.load('400 64px "Newsreader"'), document.fonts.load('400 16px "Inter"')]),
         new Promise(function (r) { setTimeout(r, 1200); })
       ]).then(ready, ready);
@@ -45,6 +45,9 @@
   })();
 </script>
 <script src="{{root}}assets/js/motion.js" defer></script>
+<script src="{{root}}assets/js/bs.js" defer></script>
+<script src="{{root}}assets/js/days.js" defer></script>
+<script src="{{root}}assets/js/roman.js" defer></script>
 <script src="{{root}}assets/js/kb.js" defer></script>
 <script src="{{root}}assets/js/answer.js" defer></script>
 <script src="{{root}}assets/js/office-contacts.js" defer></script>

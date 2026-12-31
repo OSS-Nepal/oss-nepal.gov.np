@@ -8,9 +8,9 @@ header: none
 scripts: updates.js, live.js, front-door.js, home.js
 ---
 <section class="hero-card" aria-labelledby="hero-title">
-  <img class="hero-photo" alt="" fetchpriority="high" onload="this.classList.add('is-loaded')"
-    src="{{root}}assets/img/photos/everest-1920.jpg"
-    srcset="{{root}}assets/img/photos/everest-1280.jpg 1280w, {{root}}assets/img/photos/everest-1920.jpg 1920w"
+  <img class="hero-photo" alt="" fetchpriority="high" onload="this.classList.add('is-loaded')" style="object-position: {{hero_position}}; filter: brightness({{hero_brightness}})"
+    src="{{root}}assets/img/photos/{{hero_slug}}-1920.jpg"
+    srcset="{{root}}assets/img/photos/{{hero_slug}}-1280.jpg 1280w, {{root}}assets/img/photos/{{hero_slug}}-1920.jpg 1920w"
     sizes="100vw">
   <div class="topbar">
     <a class="brand" href="{{home}}" aria-current="page"><span class="flag-wrap">{{> flag}}</span><span class="brand-word">Nepal.gov.np</span></a>
@@ -20,6 +20,7 @@ scripts: updates.js, live.js, front-door.js, home.js
     </div>
   </div>
   <div class="hero-body">
+    <p class="hero-date" data-today-date hidden></p>
     <h1 class="display hero-title" id="hero-title"><span lang="en">Namaste, Nepal</span><span lang="ne">नमस्ते, नेपाल</span></h1>
     <p class="hero-sub"><span lang="en">Whatever you need from the government, start here.</span><span lang="ne">सरकारबाट जे चाहिन्छ, यहीँबाट सुरु गर्नुहोस्।</span></p>
     <form class="omnibox js-ask" id="hero-ask" role="search" action="{{home}}">
@@ -30,7 +31,12 @@ scripts: updates.js, live.js, front-door.js, home.js
     </form>
     <div class="hero-prompts" data-prompts role="group" aria-label="Example questions" data-aria-en="Example questions" data-aria-ne="उदाहरण प्रश्नहरू"><div class="hero-prompt-track"></div></div>
   </div>
-  <p class="photo-credit"><span lang="en">Sagarmatha from the air.</span><span lang="ne">आकाशबाट सगरमाथा।</span> Photo: shrimpo1967, <a href="https://commons.wikimedia.org/wiki/File:Mount_Everest_as_seen_from_Drukair2_PLW_edit.jpg" rel="noopener">CC BY-SA 2.0</a></p>
+  <script type="application/json" id="hero-photos">{{hero_photos_json}}</script>
+  <button class="hero-pause" type="button" data-hero-pause hidden aria-pressed="false" data-aria-en="Pause the photos" data-aria-ne="तस्बिर रोक्नुहोस्" aria-label="Pause the photos">
+    <svg class="i-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5v10M13 5v10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <svg class="i-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.8v10.4L15.5 10Z" fill="currentColor"/></svg>
+  </button>
+  <p class="photo-credit"><span lang="en">{{hero_place_en}}, {{hero_province_en}}.</span><span lang="ne">{{hero_place_ne}}, {{hero_province_ne}}।</span> Photo: {{hero_author}}, <a href="{{hero_page}}" rel="noopener">{{hero_license}}</a></p>
 </section>
 
 <section class="promo" aria-labelledby="promo-title">

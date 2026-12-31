@@ -50,6 +50,13 @@
     seeSteps: { en: "See the steps", ne: "चरणहरू हेर्नुहोस्" },
     noServices: { en: "No services match that. Try another word, or ask your question below.", ne: "कुनै सेवा भेटिएन। अर्को शब्द प्रयोग गर्नुहोस् वा तल प्रश्न सोध्नुहोस्।" },
     listening: { en: "Listening…", ne: "सुन्दै…" },
+    micBlocked: { en: "Allow the microphone to speak your question", ne: "प्रश्न बोल्न माइक्रोफोनलाई अनुमति दिनुहोस्" },
+    micNoSpeech: { en: "Didn’t catch that. Tap the mic and try again", ne: "सुनिएन। माइक थिचेर फेरि बोल्नुहोस्" },
+    micOffline: { en: "Voice needs an internet connection", ne: "बोलेर सोध्न इन्टरनेट चाहिन्छ" },
+    micNoNepali: { en: "This browser can’t recognise this language. Try Chrome", ne: "यो ब्राउजरले नेपाली बोली चिन्दैन। Chrome मा प्रयास गर्नुहोस्" },
+    micNone: { en: "No microphone found", ne: "माइक्रोफोन भेटिएन" },
+    micStarting: { en: "Starting the microphone…", ne: "माइक्रोफोन खुल्दैछ…" },
+    micNoAudio: { en: "The browser couldn’t open the microphone. On a Mac, turn on your browser in System Settings → Privacy & Security → Microphone, then try again.", ne: "ब्राउजरले माइक्रोफोन खोल्न सकेन। म्याकमा System Settings → Privacy & Security → Microphone मा आफ्नो ब्राउजर खोलेर फेरि प्रयास गर्नुहोस्।" },
     clarifyTitle: { en: "Which one do you mean?", ne: "तपाईंलाई कुन चाहिएको हो?" },
     clarifyWord: { en: "“{w}” can mean a few things here. Pick the one you need:", ne: "यहाँ “{w}” ले केही फरक कुरा जनाउन सक्छ। आफूलाई चाहिएको छान्नुहोस्:" },
     clarifyBody: { en: "A few things match your question. Pick the one you need:", ne: "तपाईंको प्रश्नसँग केही कुरा मिल्छन्। आफूलाई चाहिएको छान्नुहोस्:" },
@@ -63,6 +70,22 @@
     directory: { en: "Office directory", ne: "कार्यालय निर्देशिका" },
     guide: { en: "Guide", ne: "जानकारी" },
     otherGroup: { en: "Who handles what", ne: "कुन काम कसले हेर्छ" },
+    holidaysTitle: { en: "Coming public holidays", ne: "आगामी सार्वजनिक बिदा" },
+    holidaysFrom: { en: "From the Ministry of Home Affairs’ list for 2083", ne: "गृह मन्त्रालयको २०८३ सालको सूचीबाट" },
+    dayFixed: { en: "fixed national day; next year’s list not yet published", ne: "निश्चित राष्ट्रिय दिवस; आगामी वर्षको सूची प्रकाशित भइसकेको छैन" },
+    today: { en: "Today", ne: "आज" },
+    tool: { en: "Nepal.gov.np tool", ne: "Nepal.gov.np सुविधा" },
+    convTitle: { en: "Convert a date", ne: "मिति रूपान्तरण" },
+    convAD: { en: "AD date", ne: "ई.सं. मिति" },
+    convBS: { en: "BS date", ne: "वि.सं. मिति" },
+    convYear: { en: "Year", ne: "साल" },
+    convMonth: { en: "Month", ne: "महिना" },
+    convDay: { en: "Day", ne: "गते" },
+    convRange: { en: "Covers BS {from}–{to} ({adFrom} to {adTo}).", ne: "वि.सं. {from}–{to} ({adFrom} देखि {adTo} सम्म) समेटिन्छ।" },
+    nextHoliday: { en: "Next public holiday: {name}, {date} ({days})", ne: "अर्को सार्वजनिक बिदा: {name}, {date} ({days})" },
+    inDays: { en: "in {n} days", ne: "{n} दिनपछि" },
+    tomorrow: { en: "tomorrow", ne: "भोलि" },
+    adLabel: { en: "AD", ne: "ई.सं." },
   };
 
   const ICON = {
@@ -180,8 +203,8 @@
       if (!s) return "";
       const office = KB.offices[s.office];
       return `<li><button class="choice" type="button" data-service="${s.id}">
-        <span class="rm-seal">${sealFor(s.office)}</span>
-        <span class="choice-text"><b>${esc(tr(s.title))}</b><small>${esc(tr(office))}</small></span>
+        <span class="rm-seal">${office ? sealFor(s.office) : CALENDAR_ICON}</span>
+        <span class="choice-text"><b>${esc(tr(s.title))}</b><small>${esc(office ? tr(office) : tr(UI.tool))}</small></span>
         <svg class="choice-go" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button></li>`;
     }).join("")}</ul>`;
@@ -252,18 +275,19 @@
 
     if (r.kind === "topic") {
       const t = topicById(r.id);
-      const office = KB.offices[t.office];
+      const office = t.office ? KB.offices[t.office] : null;
       const find = t.level === "local"
         ? `<a href="${HOME}offices/#level=local">${esc(tr(UI.findPalika))}</a>`
         : t.find ? `<a href="${HOME}offices/#find=${encodeURIComponent(t.find.en)}">${esc(tr(UI.findNear).replace("{kind}", tr(t.find)))}</a>` : "";
       return `<article class="answer">
-        <p class="answer-office"><span class="rm-seal">${sealFor(t.office)}</span>${esc(tr(office))}</p>
+        ${office ? `<p class="answer-office"><span class="rm-seal">${sealFor(t.office)}</span>${esc(tr(office))}</p>` : ""}
         <h3 class="answer-title">${esc(tr(t.title))}</h3>
         <p class="answer-summary">${esc(tr(t.about))}</p>
+        ${t.widget === "holidays" ? holidayList(5) : t.widget === "date" ? dateWidget() : ""}
         ${offices || (find ? `<p class="answer-find">${find}</p>` : "")}
-        ${sourceCard(t.office)}
-        ${contactBlock(t.office)}
-        <p class="answer-note">${esc(tr(UI.topicNote))}</p>
+        ${office ? sourceCard(t.office) : ""}
+        ${office ? contactBlock(t.office) : ""}
+        ${office ? `<p class="answer-note">${esc(tr(UI.topicNote))}</p>` : ""}
         ${t.related && t.related.length ? `<div class="answer-related"><p>${esc(tr(UI.related))}</p>${chipsFor(t.related)}</div>` : ""}
         ${actions(turn)}
       </article>`;
@@ -319,10 +343,11 @@
     log.innerHTML = convo.map((turn, i) => {
       const last = i === convo.length - 1;
       const body = last && pending
-        ? `<p class="thinking" role="status">${esc(tr(UI.thinking))}</p>`
+        ? `<p class="thinking" role="status">${SUN}<span class="thinking-text">${esc(tr(UI.thinking))}</span></p>`
         : renderAnswer(turn);
       return `<section class="turn${last && fresh ? ` ${fresh}` : ""}"><p class="q-bubble">${esc(turn.q)}</p>${body}</section>`;
     }).join("");
+    $$("select.select", log).forEach(enhanceSelect);
   }
   function scrollToLastTurn() {
     const turns = $$(".turn", log);
@@ -447,6 +472,177 @@
   window.addEventListener("scroll", updateAskbar, { passive: true });
 
   /* ---------- Rotating examples in the hero box ---------- */
+  // The flag's sun: twelve rays around a disc.
+  const SUN = (() => {
+    const pts = [];
+    for (let i = 0; i < 24; i++) {
+      const r = i % 2 ? 6.1 : 11, a = (Math.PI / 12) * i - Math.PI / 2;
+      pts.push(`${(12 + r * Math.cos(a)).toFixed(2)},${(12 + r * Math.sin(a)).toFixed(2)}`);
+    }
+    return `<svg class="thinking-sun" viewBox="0 0 24 24" aria-hidden="true"><polygon points="${pts.join(" ")}" fill="currentColor"/><circle cx="12" cy="12" r="5.4" fill="currentColor"/></svg>`;
+  })();
+
+  /* ---------- Romanised Nepali typing (roman.js) ---------- */
+  function setRoman(on) {
+    root.classList.toggle("roman-typing", on);
+    $$("[data-roman]").forEach((b) => b.setAttribute("aria-pressed", String(on)));
+    try { localStorage.setItem("ng-roman", on ? "1" : ""); } catch (e) { /* private mode */ }
+  }
+  function initRoman() {
+    if (!window.NG_ROMAN) { $$("[data-roman]").forEach((b) => { b.hidden = true; }); return; }
+    $$(".omnibox input").forEach(window.NG_ROMAN.attach);
+    let saved = "";
+    try { saved = localStorage.getItem("ng-roman") || ""; } catch (e) { /* private mode */ }
+    setRoman(saved === "1");
+  }
+
+  /* ---------- Today, in Bikram Sambat and Nepal time ---------- */
+  function renderToday(at) {
+    const B = window.NG_BS;
+    if (!B) return;
+    const now = at || new Date();
+    const bs = B.toBS(now);
+    const l = lang();
+    const day = new Date(now.getTime() + 345 * 60000).toISOString().slice(0, 10);
+    const occasion = window.NG_DAYS ? window.NG_DAYS.on(bs)[0] : null;
+    $$("[data-today-date]").forEach((el) => {
+      el.hidden = !bs;
+      if (!bs) return;
+      el.classList.toggle("is-occasion", !!occasion);
+      el.textContent = occasion
+        ? `${tr(occasion.greet || occasion)} · ${B.format(bs, l)}`
+        : B.format(bs, l, { weekday: true });
+    });
+    $$("[data-today]").forEach((el) => {
+      el.hidden = !bs;
+      if (!bs) return;
+      const clock = l === "ne" ? `नेपाल समय ${B.time(now, l)}` : `${B.time(now, l)} in Nepal`;
+      el.innerHTML = `<time datetime="${day}">${esc(B.format(bs, l, { weekday: true }))}</time><span class="sep" aria-hidden="true">·</span><span>${esc(clock)}</span>`
+        + (occasion ? `<span class="sep" aria-hidden="true">·</span><span class="today-occasion">${esc(tr(occasion))}</span>` : "");
+    });
+    renderHolidays(now);
+  }
+
+  // The coming public holidays, each on a small calendar leaf: the BS day and month,
+  // then the name, the AD date and who it's for.
+  function holidayList(limit, at) {
+    const B = window.NG_BS, D = window.NG_DAYS;
+    if (!B || !D) return "";
+    const l = lang();
+    const today = B.toBS(at || new Date());
+    const items = D.upcoming(today, limit);
+    if (!items.length) return "";
+    const rows = items.map((d) => {
+      const ad = B.toAD(d.bs.year, d.bs.month, d.bs.day);
+      const isToday = today && d.bs.year === today.year && d.bs.month === today.month && d.bs.day === today.day;
+      const adText = ad ? ad.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }) : "";
+      const weekday = ad ? B.WEEKDAYS[l][ad.getUTCDay()] : "";
+      const meta = [l === "ne" ? weekday : adText, d.scope ? tr(d.scope) : "", !d.official ? tr(UI.dayFixed) : ""].filter(Boolean).join(" · ");
+      return `<li class="holiday${isToday ? " is-today" : ""}">
+        <span class="leaf" aria-hidden="true"><b>${digits(d.bs.day)}</b><small>${esc(B.MONTHS[l][d.bs.month - 1])}</small></span>
+        <span class="holiday-text"><b>${esc(tr(d))}${isToday ? ` <em>${esc(tr(UI.today))}</em>` : ""}</b><small>${esc(meta)}</small></span></li>`;
+    }).join("");
+    const src = D.SOURCE;
+    return `<ul class="holiday-list">${rows}</ul><p class="holiday-source"><a class="ext" href="${src.url}" rel="noopener">${esc(tr(src))}</a></p>`;
+  }
+  const CALENDAR_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:56%;height:56%;color:var(--crimson)"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+  // An AD date in the page's language: "Thursday, 31 December 2026" or "बिहीबार, डिसेम्बर ३१, २०२६".
+  const AD_MONTHS_NE = ["जनवरी", "फेब्रुअरी", "मार्च", "अप्रिल", "मे", "जुन", "जुलाई", "अगस्ट", "सेप्टेम्बर", "अक्टोबर", "नोभेम्बर", "डिसेम्बर"];
+  const adText = (date) => (lang() === "ne" && window.NG_BS
+    ? `${window.NG_BS.WEEKDAYS.ne[date.getUTCDay()]}, ${AD_MONTHS_NE[date.getUTCMonth()]} ${digits(date.getUTCDate())}, ${digits(date.getUTCFullYear())}`
+    : date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }));
+
+  // Today in BS and AD, the time in Nepal, any festival today and the next public holiday,
+  // then a converter both ways. Used in the chat and on /services/date/.
+  function dateWidget(at) {
+    const B = window.NG_BS, D = window.NG_DAYS;
+    if (!B) return "";
+    const now = at || new Date();
+    const l = lang();
+    const bs = B.toBS(now);
+    if (!bs) return "";
+    const adToday = B.toAD(bs.year, bs.month, bs.day);
+    const occasion = D ? D.on(bs)[0] : null;
+    const next = D ? D.upcoming({ ...bs, day: bs.day + 1 }, 1)[0] : null;
+    let nextLine = "";
+    if (next) {
+      const nextAD = B.toAD(next.bs.year, next.bs.month, next.bs.day);
+      const n = nextAD ? Math.round((nextAD - adToday) / 86400000) : 0;
+      const days = n === 1 ? tr(UI.tomorrow) : tr(UI.inDays).replace("{n}", digits(n));
+      nextLine = tr(UI.nextHoliday).replace("{name}", tr(next)).replace("{date}", B.format(next.bs, l, { year: false })).replace("{days}", days);
+    }
+    const iso = adToday.toISOString().slice(0, 10);
+    const opt = (v, label, sel) => `<option value="${v}"${sel ? " selected" : ""}>${esc(label)}</option>`;
+    const years = B.YEARS.map((y) => opt(y, digits(y), y === bs.year)).join("");
+    const months = B.MONTHS[l].map((m, i) => opt(i + 1, m, i + 1 === bs.month)).join("");
+    const daysOpt = Array.from({ length: B.daysIn(bs.year, bs.month) }, (_, i) => opt(i + 1, digits(i + 1), i + 1 === bs.day)).join("");
+    const range = tr(UI.convRange).replace("{from}", digits(B.YEARS[0])).replace("{to}", digits(B.YEARS[B.YEARS.length - 1]))
+      .replace("{adFrom}", digits(B.AD_RANGE[0].slice(0, 4))).replace("{adTo}", digits(B.AD_RANGE[1].slice(0, 4)));
+    return `<div class="date-card">
+      <p class="date-bs">${esc(B.format(bs, l, { weekday: true }))}</p>
+      <p class="date-ad">${esc(adText(adToday))} · ${esc(l === "ne" ? `नेपाल समय ${B.time(now, l)}` : `${B.time(now, l)} in Nepal`)}</p>
+      ${occasion ? `<p class="date-occasion">${esc(tr(occasion.greet || occasion))}</p>` : ""}
+      ${nextLine ? `<p class="date-next">${esc(nextLine)}</p>` : ""}
+    </div>
+    <div class="converter" data-converter>
+      <h4>${esc(tr(UI.convTitle))}</h4>
+      <div class="conv-row">
+        <label class="conv-label" for="conv-ad-${iso}">${esc(tr(UI.convAD))}</label>
+        <input class="conv-date" type="date" id="conv-ad-${iso}" data-conv-ad value="${iso}" min="${B.AD_RANGE[0]}" max="${B.AD_RANGE[1]}">
+        <output class="conv-out" data-conv-ad-out>${esc(B.format(bs, l, { weekday: true }))}</output>
+      </div>
+      <div class="conv-row">
+        <span class="conv-label">${esc(tr(UI.convBS))}</span>
+        <span class="conv-selects">
+          <select class="select" data-conv-y aria-label="${esc(tr(UI.convYear))}">${years}</select>
+          <select class="select" data-conv-m aria-label="${esc(tr(UI.convMonth))}">${months}</select>
+          <select class="select" data-conv-d aria-label="${esc(tr(UI.convDay))}">${daysOpt}</select>
+        </span>
+        <output class="conv-out" data-conv-bs-out>${esc(adText(adToday))}</output>
+      </div>
+      <p class="conv-note">${esc(range)}</p>
+    </div>`;
+  }
+  // Keeps a converter's two halves answering as the dates change.
+  function onConvert(e) {
+    const box = e.target.closest && e.target.closest("[data-converter]");
+    const B = window.NG_BS;
+    if (!box || !B) return;
+    const l = lang();
+    if (e.target.matches("[data-conv-ad]")) {
+      const v = e.target.value;
+      const bs = v ? B.toBS(new Date(`${v}T12:00:00+05:45`)) : null;
+      $("[data-conv-ad-out]", box).textContent = bs ? B.format(bs, l, { weekday: true }) : "—";
+      return;
+    }
+    if (e.target.matches("[data-conv-y], [data-conv-m], [data-conv-d]")) {
+      const y = Number($("[data-conv-y]", box).value), m = Number($("[data-conv-m]", box).value);
+      const daySel = $("[data-conv-d]", box);
+      const max = B.daysIn(y, m);
+      // Months have 29 to 32 days: keep the day list to the month's length.
+      if (daySel.options.length !== max) {
+        const keep = Math.min(Number(daySel.value), max);
+        daySel.innerHTML = Array.from({ length: max }, (_, i) => `<option value="${i + 1}"${i + 1 === keep ? " selected" : ""}>${digits(i + 1)}</option>`).join("");
+      }
+      const ad = B.toAD(y, m, Number(daySel.value));
+      $("[data-conv-bs-out]", box).textContent = ad ? adText(ad) : "—";
+    }
+  }
+  function renderDateWidgets() {
+    $$("[data-date-widget]").forEach((box) => {
+      box.innerHTML = dateWidget();
+      $$("select.select", box).forEach(enhanceSelect);
+    });
+  }
+
+  function renderHolidays(at) {
+    $$("[data-holidays]").forEach((box) => {
+      const list = holidayList(Number(box.dataset.limit) || 5, at);
+      box.hidden = !list;
+      box.innerHTML = `<div class="live-head"><div><h3><span class="leaf-dot" aria-hidden="true"></span>${esc(tr(UI.holidaysTitle))}</h3><p>${esc(tr(UI.holidaysFrom))}</p></div></div>${list}`;
+    });
+  }
+
   function initRotate() {
     const input = $("[data-rotate]");
     if (!input) return;
@@ -460,28 +656,64 @@
   }
 
   /* ---------- Voice input (browser speech service) ---------- */
+  // Voice: the browser's own speech recognition (Chrome and Edge send the audio to their
+  // speech service; Safari uses Apple's; Firefox has none, so the button stays hidden).
+  // Nepali is recognised as ne-NP, English as en-IN. A second tap stops listening.
+  // When something goes wrong, a note under the ask box says what, and how to fix it.
+  function micNote(form, text) {
+    let note = form.querySelector(".mic-note");
+    if (!note) {
+      note = document.createElement("p");
+      note.className = "mic-note";
+      note.setAttribute("role", "status");
+      form.appendChild(note);
+    }
+    note.textContent = text;
+    note.hidden = !text;
+    clearTimeout(note._t);
+    if (text) note._t = setTimeout(() => { note.hidden = true; }, 7000);
+  }
   function initMic() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     const buttons = $$("[data-mic]");
     if (!SR) return;
+    let active = null;
     buttons.forEach((btn) => {
       btn.hidden = false;
       btn.addEventListener("click", () => {
+        if (active) { active.stop(); return; }
         const form = btn.closest("form");
         const input = form.querySelector("input[name='q']");
         const rec = new SR();
         rec.lang = lang() === "ne" ? "ne-NP" : "en-IN";
         rec.interimResults = true;
         const before = input.placeholder;
+        let problem = null;
+        let heard = false;
+        active = rec;
+        micNote(form, "");
         btn.setAttribute("aria-pressed", "true");
-        input.placeholder = tr(UI.listening);
+        input.placeholder = tr(UI.micStarting);
+        // "Listening" only once the microphone is really open.
+        rec.onaudiostart = () => { heard = true; input.placeholder = tr(UI.listening); };
         rec.onresult = (ev) => {
           input.value = Array.from(ev.results).map((r) => r[0].transcript).join(" ");
           if (ev.results[ev.results.length - 1].isFinal) form.requestSubmit();
         };
-        rec.onend = () => { btn.setAttribute("aria-pressed", "false"); input.placeholder = before; };
-        rec.onerror = rec.onend;
-        rec.start();
+        rec.onerror = (ev) => {
+          problem = { "not-allowed": UI.micBlocked, "service-not-allowed": UI.micBlocked, "no-speech": UI.micNoSpeech,
+            "network": UI.micOffline, "language-not-supported": UI.micNoNepali, "audio-capture": UI.micNone }[ev.error] || null;
+        };
+        rec.onend = () => {
+          active = null;
+          btn.setAttribute("aria-pressed", "false");
+          input.placeholder = before;
+          // Ended without ever opening the microphone, and without saying why: usually the
+          // operating system hasn't let the browser use it.
+          if (!problem && !heard) problem = UI.micNoAudio;
+          if (problem) micNote(form, tr(problem));
+        };
+        try { rec.start(); } catch (e) { rec.onend(); }
       });
     });
   }
@@ -515,7 +747,8 @@
     const hits = (s) => {
       if (!q) return true;
       const text = s.summary || s.about;
-      const hay = normalise([s.title.en, s.title.ne, text.en, text.ne, KB.offices[s.office].en, KB.offices[s.office].ne, s.keywords.join(" ")].join(" "));
+      const office = KB.offices[s.office] || { en: "", ne: "" };
+      const hay = normalise([s.title.en, s.title.ne, text.en, text.ne, office.en, office.ne, s.keywords.join(" ")].join(" "));
       return q.split(" ").every((w) => hay.includes(w));
     };
     const groups = KB.groups.concat([{ id: "other", title: UI.otherGroup, services: (KB.topics || []).map((t) => t.id) }]);
@@ -523,10 +756,10 @@
       const items = g.services.map(entryById).filter((s) => s && hits(s));
       if (!items.length) return "";
       const rows = items.map((s) => {
-        const office = KB.offices[s.office];
+        const office = KB.offices[s.office] || {};
         const text = s.summary ? tr(s.summary) : tr(s.about);
         return `<li class="svc" id="${s.id}">
-          <span class="rm-seal">${sealFor(s.office)}</span>
+          <span class="rm-seal">${s.office ? sealFor(s.office) : CALENDAR_ICON}</span>
           <div><h3><a href="${HOME}${pageFor(s.id)}">${esc(tr(s.title))}</a></h3><p>${esc(text)}</p></div>
           <div class="svc-actions">
             <button class="btn btn-navy" type="button" data-service="${s.id}">${esc(tr(UI.seeSteps))}</button>
@@ -718,6 +951,12 @@
       return;
     }
     if (t.matches("[data-action='lang']")) { e.preventDefault(); switchLang(); return; }
+    if (t.matches("[data-roman]")) {
+      setRoman(!root.classList.contains("roman-typing"));
+      const input = t.closest(".omnibox") && t.closest(".omnibox").querySelector("input");
+      if (input) input.focus();
+      return;
+    }
     if (t.matches(".info-btn")) { togglePop(t.getAttribute("aria-expanded") !== "true"); return; }
     if (t.matches("[data-menu-open]")) { showSheet(menu); setTimeout(() => $(".close-btn", menu).focus(), 60); return; }
     if (t.matches("[data-menu-close]")) { hideSheet(menu); return; }
@@ -783,6 +1022,12 @@
   initRotate();
   initMic();
   initTilt();
+  initRoman();
+  renderToday();
+  renderDateWidgets();
+  document.addEventListener("input", onConvert);
+  document.addEventListener("change", onConvert);
+  setInterval(renderToday, 30000);
   document.querySelectorAll("select.select").forEach(enhanceSelect);
   updateAskbar();
 
@@ -798,5 +1043,5 @@
     if (row) row.scrollIntoView();
   }
 
-  window.NG = { ask, askService, lang, tr, digits, esc, normalise, domain, safeUrl, sealFor, reducedMotion, showSheet, hideSheet, examples: () => EXAMPLES[lang()] };
+  window.NG = { ask, askService, lang, tr, digits, esc, normalise, domain, safeUrl, sealFor, reducedMotion, showSheet, hideSheet, renderToday, examples: () => EXAMPLES[lang()] };
 })();

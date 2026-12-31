@@ -54,6 +54,9 @@ T = {
 }
 NE_DIGITS = str.maketrans("0123456789", "०१२३४५६७८९")
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+# The icon for tools with no office (the date converter): a calendar leaf.
+CALENDAR = ('<svg viewBox="0 0 24 24" aria-hidden="true" style="width:56%;height:56%;color:#DC143C"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/>'
+            '<path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>')
 ICON_PHONE = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.6 3.5 8.4 7 7 8.6a9.7 9.7 0 0 0 4.4 4.4L13 11.6l3.5 1.8-.6 2.5c-.2.8-1 1.3-1.8 1.2A12.7 12.7 0 0 1 2.9 5.9c-.1-.8.4-1.6 1.2-1.8Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>'
 ICON_MAIL = '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.8" y="4.5" width="14.4" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m3.5 5.5 6.5 5 6.5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>'
 
@@ -104,11 +107,38 @@ def pretty_tel(tel):
     return tel
 
 
+BS_MONTHS = ["वैशाख", "जेठ", "असार", "साउन", "भदौ", "असोज", "कात्तिक", "मंसिर", "पुस", "माघ", "फागुन", "चैत"]
+
+
+def bs_date(iso):
+    """A date (YYYY-MM-DD) in Bikram Sambat, from the month-length table in static/js/bs.js."""
+    import datetime
+    table = {int(y): [int(n) for n in days.split(",")]
+             for y, days in re.findall(r"(\d{4}): \[([\d, ]+)\]", (ROOT / "static/js/bs.js").read_text(encoding="utf-8"))}
+    if not table:
+        return None
+    y = min(table)
+    n = (datetime.date.fromisoformat(iso) - datetime.date(2013, 4, 14)).days  # BS 2070 वैशाख १
+    if n < 0:
+        return None
+    while y in table and n >= sum(table[y]):
+        n -= sum(table[y])
+        y += 1
+    if y not in table:
+        return None
+    m = 0
+    while n >= table[y][m]:
+        n -= table[y][m]
+        m += 1
+    return y, m + 1, n + 1
+
+
 def date_text(iso, lang):
     if not iso:
         return ""
     if lang == "ne":
-        return digits(iso, lang)
+        bs = bs_date(iso)
+        return f"{BS_MONTHS[bs[1] - 1]} {digits(str(bs[2]), lang)}, {digits(str(bs[0]), lang)}" if bs else digits(iso, lang)
     y, m, d = iso.split("-")
     return f"{int(d)} {MONTHS[int(m) - 1]} {y}"
 
@@ -272,7 +302,7 @@ def source_card(office_id, office, seal, lang, home):
 
 def entry_page(entry, kind, kb, contacts, seal_map, lang, home):
     """The body of a guide's or topic's page, in one language."""
-    office = kb["offices"][entry["office"]]
+    office = kb["offices"].get(entry["office"]) if entry.get("office") else None
     seal = seal_map.get(entry["office"], emblem())
     entries = {e["id"]: e for e in kb["services"] + kb.get("topics", [])}
     related = "".join(f'<a class="chip" href="{home}{guide_slug(r)}">{esc(entries[r]["title"][lang])}</a>'
@@ -281,12 +311,12 @@ def entry_page(entry, kind, kb, contacts, seal_map, lang, home):
     out = [f'''<section class="page-hero guide-hero">
   <div class="wrap">
     <p class="guide-back"><a href="{home}services/">{esc(T["all"][lang])}</a></p>
-    <p class="answer-office guide-office"><span class="rm-seal">{seal}</span>{esc(office[lang])}</p>
+    {f'<p class="answer-office guide-office"><span class="rm-seal">{seal}</span>{esc(office[lang])}</p>' if office else ""}
     <h1 class="display">{esc(entry["title"][lang])}</h1>
     {f'<p class="lead">{esc(lead)}</p>' if lead else ""}
     <div class="btn-row">
       <button class="btn btn-navy" type="button" data-service="{esc(entry["id"])}">{esc(T["ask"][lang])}</button>
-      {f'<a class="btn btn-soft ext" href="{esc(office["url"])}" rel="noopener">{esc(domain(office["url"]))}</a>' if office.get("url") else ""}
+      {f'<a class="btn btn-soft ext" href="{esc(office["url"])}" rel="noopener">{esc(domain(office["url"]))}</a>' if office and office.get("url") else ""}
     </div>
   </div>
 </section>
@@ -300,14 +330,19 @@ def entry_page(entry, kind, kb, contacts, seal_map, lang, home):
         out.append(f'<h2>{esc(T["where"][lang])}</h2><p class="answer-where">{esc(entry["where"][lang])}</p>')
     else:
         out.append(f'<p class="guide-about">{esc(entry["about"][lang])}</p>')
+        if entry.get("widget") == "holidays":
+            out.append('<div class="guide-widget" data-holidays data-limit="8"></div>')
+        if entry.get("widget") == "date":
+            out.append('<div class="guide-widget" data-date-widget></div>')
         if entry.get("level") == "local":
             out.append(f'<p class="answer-find"><a href="{home}offices/#level=local">{esc(T["find_palika"][lang])}</a></p>')
         elif entry.get("find"):
             href = f'{home}offices/#find={esc(entry["find"]["en"]).replace(" ", "%20")}'
             out.append(f'<p class="answer-find"><a href="{href}">{esc(T["find_near"][lang].replace("{kind}", entry["find"][lang]))}</a></p>')
-    out.append(source_card(entry["office"], office, seal, lang, home))
-    out.append(contacts_html(entry["office"], contacts, lang))
-    out.append(f'<p class="answer-note">{esc(T["note" if kind == "guide" else "topic_note"][lang])}</p>')
+    if office:
+        out.append(source_card(entry["office"], office, seal, lang, home))
+        out.append(contacts_html(entry["office"], contacts, lang))
+        out.append(f'<p class="answer-note">{esc(T["note" if kind == "guide" else "topic_note"][lang])}</p>')
     if related:
         out.append(f'<div class="answer-related"><p>{esc(T["related"][lang])}</p>{related}</div>')
     out.append("</div>\n</section>")
@@ -327,12 +362,12 @@ def services_list(kb, seal_map, lang, home):
             s = entries.get(sid)
             if not s:
                 continue
-            office = kb["offices"][s["office"]]
+            office = kb["offices"].get(s["office"]) or {}
             text = s["summary"][lang] if "summary" in s else short(s["about"][lang], 140)
             site = (f'<a class="btn btn-soft ext" href="{esc(office["url"])}" rel="noopener">{esc(domain(office["url"]))}</a>'
                     if office.get("url") else "")
             rows.append(f'''<li class="svc" id="{esc(sid)}">
-          <span class="rm-seal">{seal_map.get(s["office"], emblem())}</span>
+          <span class="rm-seal">{seal_map.get(s["office"], emblem()) if s.get("office") else CALENDAR}</span>
           <div><h3><a href="{home}{guide_slug(sid)}">{esc(s["title"][lang])}</a></h3><p>{esc(text)}</p></div>
           <div class="svc-actions">
             <button class="btn btn-navy" type="button" data-service="{esc(sid)}">{esc(see[lang])}</button>
@@ -382,9 +417,9 @@ def llms(kb, pages):
                    f'Office: {office["en"]}.')
     out += ["", "## Who handles what", ""]
     for t in kb.get("topics", []):
-        office = kb["offices"][t["office"]]
-        out.append(f'- [{t["title"]["en"]}]({base}/{path_for(guide_slug(t["id"]), "en")}): {short(t["about"]["en"], 220)} '
-                   f'Handled by: {office["en"]}.')
+        office = kb["offices"].get(t["office"]) if t.get("office") else None
+        out.append(f'- [{t["title"]["en"]}]({base}/{path_for(guide_slug(t["id"]), "en")}): {short(t["about"]["en"], 220)}'
+                   + (f' Handled by: {office["en"]}.' if office else ""))
     out += ["", "## Pages", ""]
     for slug, title, description in pages:
         out.append(f"- [{title}]({base}/{path_for(slug, 'en')}): {description}")
@@ -407,8 +442,8 @@ def llms_full(kb):
                     f'{T["where"][lang]}: {s["where"][lang]}', "",
                     f'{T["who"][lang]}: {office[lang]}' + (f' ({office["url"]})' if office.get("url") else ""), ""]
         for t in kb.get("topics", []):
-            office = kb["offices"][t["office"]]
-            out += [f'### {t["title"][lang]}', "", f'{base}/{path_for(guide_slug(t["id"]), lang)}', "",
-                    t["about"][lang], "",
-                    f'{T["who"][lang]}: {office[lang]}' + (f' ({office["url"]})' if office.get("url") else ""), ""]
+            office = kb["offices"].get(t["office"]) if t.get("office") else None
+            out += [f'### {t["title"][lang]}', "", f'{base}/{path_for(guide_slug(t["id"]), lang)}', "", t["about"][lang], ""]
+            if office:
+                out += [f'{T["who"][lang]}: {office[lang]}' + (f' ({office["url"]})' if office.get("url") else ""), ""]
     return "\n".join(out)

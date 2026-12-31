@@ -1,0 +1,101 @@
+{
+  "about": "The home page's photo changes each day, round the country. Files are static/img/photos/<slug>-1280.jpg and -1920.jpg. All from Wikimedia Commons; credit each one where it's shown. position keeps the subject in view; brightness below 1 dims a busy photo so the headline stays readable.",
+  "photos": [
+    {
+      "slug": "everest",
+      "place": {
+        "en": "Sagarmatha from the air",
+        "ne": "आकाशबाट सगरमाथा"
+      },
+      "province": {
+        "en": "Koshi Province",
+        "ne": "कोशी प्रदेश"
+      },
+      "author": "shrimpo1967, edited by Papa Lima Whiskey 2",
+      "license": "CC BY-SA 2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Mount_Everest_as_seen_from_Drukair2_PLW_edit.jpg",
+      "position": "50% 78%",
+      "brightness": 1
+    },
+    {
+      "slug": "bandipur",
+      "place": {
+        "en": "Clouds below Bandipur, Tanahun",
+        "ne": "बन्दीपुर, तनहुँबाट बादलको समुद्र"
+      },
+      "province": {
+        "en": "Gandaki Province",
+        "ne": "गण्डकी प्रदेश"
+      },
+      "author": "Shrestha Aajib",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Heaven_is_myth;_Nepal_is_Real._Bandipur_-_Heaven_on_Earth.jpg",
+      "position": "50% 55%",
+      "brightness": 1
+    },
+    {
+      "slug": "patan",
+      "place": {
+        "en": "Patan Durbar Square, Lalitpur",
+        "ne": "पाटन दरबार क्षेत्र, ललितपुर"
+      },
+      "province": {
+        "en": "Bagmati Province",
+        "ne": "बागमती प्रदेश"
+      },
+      "author": "Bijay Chaurasia",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Patan_Durbar_Square-2644.jpg",
+      "position": "50% 40%",
+      "brightness": 0.8
+    },
+    {
+      "slug": "janakpur",
+      "place": {
+        "en": "Janaki Mandir, Janakpurdham",
+        "ne": "जानकी मन्दिर, जनकपुरधाम"
+      },
+      "province": {
+        "en": "Madhesh Province",
+        "ne": "मधेश प्रदेश"
+      },
+      "author": "Aditya Pal",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Janaki_Mandir_of_Janakpurdham,_Nepal.jpg",
+      "position": "50% 45%",
+      "brightness": 0.74
+    },
+    {
+      "slug": "rara",
+      "place": {
+        "en": "Rara Lake, Mugu",
+        "ne": "रारा ताल, मुगु"
+      },
+      "province": {
+        "en": "Karnali Province",
+        "ne": "कर्णाली प्रदेश"
+      },
+      "author": "Chandra Chakradhar",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Rara_Lake,_Mugu,_Nepal.jpg",
+      "position": "50% 50%",
+      "brightness": 1
+    },
+    {
+      "slug": "lumbini",
+      "place": {
+        "en": "Maya Devi Temple, Lumbini",
+        "ne": "मायादेवी मन्दिर, लुम्बिनी"
+      },
+      "province": {
+        "en": "Lumbini Province",
+        "ne": "लुम्बिनी प्रदेश"
+      },
+      "author": "Gaurav Bhandari",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Sacred_Space-_Maya_Devi_Temple,_Lumbini.jpg",
+      "position": "50% 55%",
+      "brightness": 0.9
+    }
+  ]
+}

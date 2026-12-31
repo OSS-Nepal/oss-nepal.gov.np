@@ -31,7 +31,14 @@
     river: { en: "River flood", ne: "नदी बाढी" },
     landslide: { en: "Landslide", ne: "पहिरो" },
     earthquake: { en: "Earthquake", ne: "भूकम्प" },
+    rain: { en: "Rain", ne: "वर्षा" },
     rainfall: { en: "Heavy rain", ne: "भारी वर्षा" },
+    snow: { en: "Snow", ne: "हिमपात" },
+    snowfall: { en: "Snowfall", ne: "हिमपात" },
+    wind: { en: "Strong wind", ne: "हावाहुरी" },
+    windstorm: { en: "Windstorm", ne: "हावाहुरी" },
+    drought: { en: "Drought", ne: "खडेरी" },
+    avalanche: { en: "Avalanche", ne: "हिमपहिरो" },
     "heavy rainfall": { en: "Heavy rain", ne: "भारी वर्षा" },
     lightning: { en: "Lightning", ne: "चट्याङ" },
     "cold wave": { en: "Cold wave", ne: "शीतलहर" },
@@ -83,7 +90,7 @@
     cold: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6.5l2.5-2M9.5 19.5 12 17.5l2.5 2"/>',
     alert: '<path d="M12 4 21 19.5H3z"/><path d="M12 10v4.5M12 17v.1"/>',
   };
-  const KIND_ICON = { pollution: "pollution", fire: "fire", flood: "water", river: "water", landslide: "landslide", earthquake: "quake", rainfall: "rain", "heavy rainfall": "rain", lightning: "bolt", "cold wave": "cold" };
+  const KIND_ICON = { pollution: "pollution", fire: "fire", flood: "water", river: "water", landslide: "landslide", earthquake: "quake", rain: "rain", rainfall: "rain", "heavy rainfall": "rain", snow: "cold", snowfall: "cold", avalanche: "cold", lightning: "bolt", "cold wave": "cold" };
   const icon = (type) => {
     const k = KIND_ICON[(type || "").toLowerCase()] || "alert";
     return `<span class="alert-ic" data-kind="${k}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg></span>`;
@@ -136,7 +143,8 @@
   let ratesFailed = false;
   function renderRates() {
     document.querySelectorAll("[data-live-rates]").forEach((box) => {
-      const dateText = rates ? (lang() === "ne" ? digits(rates.date) : new Date(`${rates.date}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })) : "";
+      const bs = rates && lang() === "ne" && window.NG_BS ? window.NG_BS.toBS(new Date(`${rates.date}T12:00:00+05:45`)) : null;
+      const dateText = rates ? (bs ? window.NG_BS.format(bs, "ne") : lang() === "ne" ? digits(rates.date) : new Date(`${rates.date}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })) : "";
       const head = `<div class="live-head"><div><h3><span class="live-dot is-calm" aria-hidden="true"></span>${esc(tr(T.rates))}</h3><p>${rates ? esc(tr(T.ratesFrom).replace("{date}", dateText)) : ""}</p></div></div>`;
       let rows;
       if (ratesFailed) rows = `<p class="live-note">${esc(tr(T.failed))}</p>`;

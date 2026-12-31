@@ -83,6 +83,18 @@ def contacts_data():
     return json.loads(s[s.index("window.NG_CONTACTS =") + len("window.NG_CONTACTS ="):].strip().rstrip(";"))["offices"]
 
 
+def hero_photos():
+    """The home page's photos (src/photos.json), starting with today's (Nepal time); the
+    page then moves through the rest. NG_HERO=<slug> starts with that one, to check it."""
+    import datetime
+    import os
+    photos = json.loads((SRC / "photos.json").read_text(encoding="utf-8"))["photos"]
+    wanted = os.environ.get("NG_HERO")
+    nepal_day = (datetime.datetime.utcnow() + datetime.timedelta(minutes=345)).date().toordinal()
+    start = next(i for i, p in enumerate(photos) if p["slug"] == wanted) if wanted else nepal_day % len(photos)
+    return photos[start:] + photos[:start]
+
+
 def page_name(title):
     """"Services | Nepal.gov.np (concept)" -> "Services"."""
     return title.split(" | ")[0].strip()
@@ -157,6 +169,14 @@ def main():
             if faq:
                 graph.append(faq)
             extra = {}
+            if stem == "index":
+                photos = hero_photos()
+                photo = photos[0]
+                extra["hero_photos_json"] = json.dumps(photos, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+                extra.update({"hero_slug": photo["slug"], "hero_position": photo["position"], "hero_brightness": str(photo.get("brightness", 1)),
+                              "hero_place_en": photo["place"]["en"], "hero_place_ne": photo["place"]["ne"],
+                              "hero_province_en": photo["province"]["en"], "hero_province_ne": photo["province"]["ne"],
+                              "hero_author": seo.esc(photo["author"]), "hero_license": photo["license"], "hero_page": seo.esc(photo["page"])})
             if stem == "services" and kb:
                 extra["services_list"] = seo.services_list(kb, seal_map, lang, seo.root_for(seo.path_for(slug, lang)) + ("" if lang == "ne" else "en/"))
             site.write(slug=slug, lang=lang, page_id=stem, title=title, title_en=meta["title_en"], title_ne=meta["title_ne"],
@@ -173,7 +193,7 @@ def main():
         for entry, kind in entries:
             slug = seo.guide_slug(entry["id"])
             slugs.append(slug)
-            office = kb["offices"][entry["office"]]
+            office = kb["offices"].get(entry["office"]) if entry.get("office") else None
             titles = {l: f'{entry["title"][l]} | {seo.SITE_NAME[l]}' for l in seo.LANGS}
             for lang in seo.LANGS:
                 description = seo.short(entry["summary"][lang] if kind == "guide" else entry["about"][lang])
@@ -183,7 +203,7 @@ def main():
                                      [("services/", seo.T["services"][lang]), (slug, entry["title"][lang])])
                 if kind == "guide":
                     graph.append(seo.howto(entry, office, lang, url))
-                else:
+                elif office:
                     graph[1]["about"] = seo.service_about(entry, office, lang)
                 home = seo.root_for(seo.path_for(slug, lang)) + ("" if lang == "ne" else "en/")
                 site.write(slug=slug, lang=lang, page_id="guide", title=titles[lang], title_en=titles["en"], title_ne=titles["ne"],
@@ -243,7 +263,7 @@ def og_specs():
         for e in kb["services"] + kb.get("topics", []):
             if e["id"] in seo.GUIDE_PAGE:
                 continue
-            office = kb["offices"][e["office"]]
+            office = kb["offices"].get(e["office"]) if e.get("office") else {"ne": "", "en": ""}
             specs.append({"slug": e["id"], "ne": e["title"]["ne"], "en": e["title"]["en"],
                           "kicker_ne": office["ne"], "kicker_en": office["en"]})
     specs.append({"slug": "default", "ne": "सरकारबाट जे चाहिन्छ, यहीँबाट सुरु गर्नुहोस्।",

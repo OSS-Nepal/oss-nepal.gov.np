@@ -52,35 +52,39 @@ function ridge() {
   return `<svg viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true">${layer(70, 62, 46, "#EEF2F8")}${layer(110, 46, 34, "#E1E7F1")}${layer(140, 26, 26, "#D3DCEA")}</svg>`;
 }
 const range = ridge();
-const FONTS = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=Mukta:wght@500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Tiro+Devanagari+Hindi&display=block">';
+const FONTS = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Noto+Sans+Devanagari:wght@500;600&family=Noto+Serif+Devanagari:wght@400&display=block">';
+// The woven hem from the site's footer.
+const hem = fs.readFileSync(path.join(ROOT, "src/partials/dhaka.html"), "utf8");
 
 function card(s) {
   const kicker = s.kicker_ne || s.kicker_en
     ? `<p class="kicker"><span>${esc(s.kicker_ne)}</span><span class="dot">·</span><span>${esc(s.kicker_en)}</span></p>` : "";
-  return `<!DOCTYPE html><html><head><meta charset="utf-8">${FONTS}<style>
+  // lang="ne" gives the Nepali forms of झ and ९.
+  return `<!DOCTYPE html><html lang="ne"><head><meta charset="utf-8">${FONTS}<style>
   * { box-sizing: border-box; margin: 0; }
   html, body { width: 1200px; height: 630px; overflow: hidden; background: #fff; }
-  body { position: relative; padding: 64px 80px 0; color: #06122B; font-family: Inter, Mukta, sans-serif; }
+  body { position: relative; padding: 64px 80px 0; color: #06122B; font-family: Inter, "Noto Sans Devanagari", sans-serif; }
   .top { display: flex; align-items: center; justify-content: space-between; }
   /* As in the site header: the flag is 1.21 times the text size, its bottom level with the bottom of the "p" and "g". */
   .brand { display: flex; align-items: flex-end; gap: 14px; font-family: Newsreader, serif; font-size: 38px; letter-spacing: -0.02em; color: #071D4A; }
   .brand span { display: block; line-height: normal; }
   .brand svg { height: 46px; width: auto; flex: none; filter: drop-shadow(0 3px 6px rgba(8, 24, 60, .16)); }
-  .pill { font-size: 21px; font-weight: 500; color: #4A5468; background: #F2F4F7; padding: 10px 20px; border-radius: 999px; font-family: Mukta, Inter, sans-serif; }
+  .pill { font-size: 21px; font-weight: 500; color: #4A5468; background: #F2F4F7; padding: 10px 20px; border-radius: 999px; font-family: "Noto Sans Devanagari", Inter, sans-serif; }
   .titles { position: absolute; left: 80px; right: 80px; top: 160px; height: 270px; display: flex; flex-direction: column; justify-content: center; }
-  .ne { font-family: "Tiro Devanagari Hindi", serif; font-size: 78px; line-height: 1.22; letter-spacing: 0; color: #06122B; }
+  .ne { font-family: "Noto Serif Devanagari", serif; font-size: 76px; line-height: 1.3; letter-spacing: 0; color: #06122B; }
   .en { font-family: Newsreader, serif; font-size: 46px; line-height: 1.15; letter-spacing: -0.025em; color: #4A5468; margin-top: 14px; }
-  .kicker { position: absolute; left: 80px; right: 80px; bottom: 150px; display: flex; gap: 12px; font-size: 22px; font-weight: 500; color: #7A8396; font-family: Mukta, Inter, sans-serif; }
+  .kicker { position: absolute; left: 80px; right: 80px; bottom: 176px; display: flex; gap: 12px; font-size: 22px; font-weight: 500; color: #7A8396; font-family: "Noto Sans Devanagari", Inter, sans-serif; }
   .kicker .dot { color: #CDD3DD; }
-  .range { position: absolute; left: 0; right: 0; bottom: 8px; height: 150px; }
+  .range { position: absolute; left: 0; right: 0; bottom: 34px; height: 150px; }
   .range svg { width: 100%; height: 100%; }
-  .rule { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: linear-gradient(90deg, #DC143C 0 50%, #003893 50% 100%); }
+  .hem { position: absolute; left: 0; right: 0; bottom: 0; height: 34px; line-height: 0; }
+  .hem svg { display: block; width: 100%; }
 </style></head><body>
   <div class="top"><div class="brand">${flag}<span>Nepal.gov.np</span></div><span class="pill">अवधारणा · Concept</span></div>
-  <div class="titles"><p class="ne" id="ne">${esc(s.ne)}</p><p class="en" id="en">${esc(s.en)}</p></div>
+  <div class="titles"><p class="ne" id="ne">${esc(s.ne)}</p><p class="en" id="en" lang="en">${esc(s.en)}</p></div>
   ${kicker}
   <div class="range">${range}</div>
-  <div class="rule"></div>
+  <div class="hem">${hem}</div>
   <script>
     // Shrink the titles until both fit their box.
     window.fit = () => {

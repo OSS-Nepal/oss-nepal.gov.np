@@ -141,7 +141,7 @@
     if (labelAlpha > 0) {
       ctx.globalAlpha = labelAlpha * 0.8;
       ctx.fillStyle = "#C9D4EC";
-      ctx.font = `500 ${Math.max(10, Math.min(13, W / 38))}px Inter, Mukta, system-ui, sans-serif`;
+      ctx.font = `500 ${Math.max(10, Math.min(13, W / 38))}px Inter, "Noto Sans Devanagari", system-ui, sans-serif`;
       ctx.textAlign = "center";
       PROVINCES.forEach((p) => ctx.fillText(tr(p.name), p.x * W, p.y * H - SPREAD * Math.sqrt(p.n) * W - 9));
     }

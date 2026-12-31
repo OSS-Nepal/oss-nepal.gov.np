@@ -15,7 +15,8 @@
    - unless: phrases that use a keyword to mean something else ("date of
      birth" isn't about registering a birth).
    - topics (below the guides): subjects with no guide yet. Each names the
-     office responsible and says in a few lines how it works.
+     office responsible and says in a few lines how it works. A topic may carry a
+     widget (the holiday list, the date converter) and may have no office at all.
    Every change here is checked by tools/chat_cases.json when the site builds. */
 window.NG_KB = (function () {
   const offices = {
@@ -652,6 +653,35 @@ window.NG_KB = (function () {
       weak: ["social security", "सामाजिक सुरक्षा"],
       level: "local",
       related: ["citizenship"],
+    },
+    {
+      id: "date",
+      office: null,
+      title: { en: "Today’s date and a date converter", ne: "आजको मिति र मिति रूपान्तरण" },
+      about: {
+        en: "Government forms usually ask for dates in Bikram Sambat (BS). Here is today’s date in BS and AD, and a converter between the two.",
+        ne: "सरकारी फारममा प्रायः विक्रम संवत् (वि.सं.) मा मिति माग्छ। यहाँ आजको मिति वि.सं. र ई.सं. मा छ, र दुवैबीच मिति रूपान्तरण गर्न सकिन्छ।",
+      },
+      keywords: ["date", "today's date", "todays date", "what date", "nepali date", "bs date", "ad date", "ad to bs", "bs to ad", "convert date", "date converter",
+        "bikram sambat", "vikram samvat", "patro", "calendar", "miti", "gate", "kati gate", "nepal time", "time in nepal", "what time",
+        "मिति", "गते", "कति गते", "आजको मिति", "पात्रो", "क्यालेन्डर", "विक्रम संवत्", "बिक्रम सम्बत", "वि.सं.", "नेपाल समय"],
+      weak: ["today", "aaja", "आज", "time", "समय", "convert"],
+      unless: ["date of birth", "birth date", "जन्म मिति", "trial date", "exam date", "expiry date", "expire date"],
+      widget: "date",
+      related: ["holidays"],
+    },
+    {
+      id: "holidays",
+      office: "moha",
+      title: { en: "Public holidays", ne: "सार्वजनिक बिदा" },
+      about: {
+        en: "The Ministry of Home Affairs publishes each year’s public holidays. Most are for everyone; some are only for a region, a community or women, as noted below. Provinces can add up to six of their own, so check with your local office too.",
+        ne: "गृह मन्त्रालयले हरेक वर्षका सार्वजनिक बिदा प्रकाशित गर्छ। धेरैजसो बिदा सबैका लागि हुन्छन्; केही कुनै क्षेत्र, समुदाय वा महिलाका लागि मात्र हुन्छन्, तल लेखिएझैं। प्रदेशले आफ्नै छवटासम्म बिदा थप्न सक्छन्, त्यसैले स्थानीय कार्यालयमा पनि बुझ्नुहोस्।",
+      },
+      keywords: ["holiday", "public holiday", "bida", "sarbajanik bida", "बिदा", "सार्वजनिक बिदा", "chhutti", "छुट्टी", "office closed"],
+      weak: ["festival", "parva", "चाड", "पर्व", "tomorrow", "भोलि"],
+      widget: "holidays",
+      related: ["complaint"],
     },
   ];
 
