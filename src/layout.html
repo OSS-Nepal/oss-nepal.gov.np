@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ne" data-lang="ne" data-root="{{root}}" data-page="{{page}}" data-title-en="{{title_en}}" data-title-ne="{{title_ne}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title_ne}}</title>
+<meta name="description" content="{{description}}">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="{{root}}assets/img/flag.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="Nepal.gov.np: updates" href="{{root}}updates/feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://upload.wikimedia.org">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Mukta:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Tiro+Devanagari+Hindi&display=swap">
+<link rel="stylesheet" href="{{root}}assets/css/site.css">
+<script>
+  /* Set the language before first paint to avoid a flash. */
+  (function () {
+    var d = document.documentElement, l;
+    try { l = localStorage.getItem("ng-lang"); } catch (e) {}
+    var q = new URLSearchParams(location.search).get("lang");
+    if (q === "en" || q === "ne") l = q;
+    /* Nepali first: English only when someone has chosen it (saved) or asked for it (?lang=en). */
+    if (l !== "en" && l !== "ne") l = "ne";
+    d.lang = l; d.dataset.lang = l;
+    var title = l === "ne" ? d.dataset.titleNe : d.dataset.titleEn;
+    if (title) document.title = title;
+    /* Motion runs only when the person hasn't asked for less of it (see motion.js). */
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) d.classList.add("motion");
+    /* The hero's entrance waits for the display fonts (at most 1.2 s), so headings never flash in a stand-in serif. */
+    var ready = function () { d.classList.add("fonts-ready"); };
+    if (document.fonts && document.fonts.load) {
+      Promise.race([
+        Promise.all(l === "ne"
+          ? [document.fonts.load('400 64px "Tiro Devanagari Hindi"'), document.fonts.load('400 16px "Mukta"')]
+          : [document.fonts.load('400 64px "Newsreader"'), document.fonts.load('400 16px "Inter"')]),
+        new Promise(function (r) { setTimeout(r, 1200); })
+      ]).then(ready, ready);
+    } else ready();
+  })();
+</script>
+<script src="{{root}}assets/js/motion.js" defer></script>
+<script src="{{root}}assets/js/kb.js" defer></script>
+<script src="{{root}}assets/js/answer.js" defer></script>
+<script src="{{root}}assets/js/office-contacts.js" defer></script>
+<script src="{{root}}assets/js/site.js" defer></script>
+<script src="{{root}}assets/js/directory.js" defer></script>
+{{page_scripts}}
+</head>
+<body>
+<a class="skip-link" href="#main"><span lang="en">Skip to main content</span><span lang="ne">मुख्य सामग्रीमा जानुहोस्</span></a>
+{{> banner}}
+{{site_header}}
+<main id="main" tabindex="-1">
+{{content}}
+</main>
+{{> footer}}
+{{> askbar}}
+{{> chat}}
+{{> menu}}
+{{> seal-templates}}
+</body>
+</html>

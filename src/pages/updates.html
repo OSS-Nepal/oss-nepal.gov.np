@@ -1,0 +1,37 @@
+---
+title_en: Live updates | Nepal.gov.np
+title_ne: ताजा सूचना | नेपाल सरकार
+description: Updates, public notices and Lok Sewa notices from Government of Nepal offices in one feed, with live disaster alerts and exchange rates.
+nav: updates
+scripts: updates.js, live.js
+---
+<section class="page-hero">
+  <div class="wrap">
+    <h1 class="display"><span lang="en">Live from Singha Durbar.</span><span lang="ne">सिंहदरबारबाट ताजा सूचना।</span></h1>
+    <p class="lead" lang="en">Updates from ministries, public notices and Lok Sewa notices, newest first, with live alerts and today’s exchange rates.</p>
+    <p class="lead" lang="ne">मन्त्रालयका अद्यावधिक, सार्वजनिक सूचना र लोक सेवाका सूचना, पछिल्लो पहिले, साथै प्रत्यक्ष चेतावनी र आजको विनिमय दर।</p>
+  </div>
+</section>
+
+<section class="updates" aria-label="Updates">
+  <div class="wrap">
+    <div class="feed-tools flush">
+      <div class="tabs" role="tablist" data-feed-tabs aria-controls="all-feed" aria-label="Filter updates by type"></div>
+      <label class="visually-hidden" for="feed-office"><span lang="en">Filter by office</span><span lang="ne">कार्यालयअनुसार छान्नुहोस्</span></label>
+      <select class="select" id="feed-office" data-feed-office aria-controls="all-feed"></select>
+    </div>
+    <ol class="feed feed--page" id="all-feed" data-feed data-layout="editorial" aria-live="polite"></ol>
+    <div class="btn-row center-row"><button class="btn btn-soft" type="button" data-feed-more="all-feed" hidden><span lang="en">Show more updates</span><span lang="ne">थप सूचना देखाउनुहोस्</span></button></div>
+    <p class="feed-source" data-feed-source></p>
+  </div>
+</section>
+
+<section class="block live-block" aria-labelledby="live-title">
+  <div class="wrap">
+    <h2 class="display section-title" id="live-title"><span lang="en">Live from official sources.</span><span lang="ne">आधिकारिक स्रोतबाट प्रत्यक्ष।</span></h2>
+    <div class="live-grid">
+      <div class="live-panel" data-live-alerts data-limit="6" aria-live="polite"></div>
+      <div class="live-panel" data-live-rates aria-live="polite"></div>
+    </div>
+  </div>
+</section>
