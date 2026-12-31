@@ -542,10 +542,15 @@
   function renderSources() {
     const body = $("[data-sources]");
     if (!body) return;
+    // Every office the guides and topics name; palikas have no single website, so they link to the directory.
+    const entries = KB.services.concat(KB.topics || []);
     body.innerHTML = Object.keys(KB.offices).map((key) => {
       const o = KB.offices[key];
-      const used = KB.services.filter((s) => s.office === key).map((s) => tr(s.title)).join("; ");
-      return `<tr><td><span class="rm-seal">${sealFor(key)}</span></td><td>${esc(tr(o))}</td><td><a class="ext" href="${o.url}" rel="noopener">${esc(domain(o.url))}</a></td><td>${esc(used)}</td></tr>`;
+      const used = entries.filter((s) => s.office === key).map((s) => tr(s.title)).join("; ");
+      const site = o.url
+        ? `<a class="ext" href="${o.url}" rel="noopener">${esc(domain(o.url))}</a>`
+        : `<a href="${HOME}offices/#level=local">${esc(tr(UI.findPalika))}</a>`;
+      return `<tr><td><span class="rm-seal">${sealFor(key)}</span></td><td>${esc(tr(o))}</td><td>${site}</td><td>${esc(used)}</td></tr>`;
     }).join("");
   }
 
