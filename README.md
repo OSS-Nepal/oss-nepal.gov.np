@@ -178,3 +178,16 @@ Modelled on america.gov's layout, finish and motion, made Nepali:
 - **Updates:** the [Nepal Government Updates Portal](https://nepal.gov.np/updates), fetched when the site is built. **Alerts:** [BIPAD](https://bipadportal.gov.np/), the government's disaster portal. **Exchange rates:** [Nepal Rastra Bank](https://www.nrb.org.np/forex/). The last two are read live in the browser.
 - **Photo:** Mount Everest as seen from Drukair, by shrimpo1967, edited by Papa Lima
   Whiskey 2, CC BY-SA 2.0, via Wikimedia Commons. It is loaded from upload.wikimedia.org.
+
+## License
+
+The code and text in this repository are under the [MIT License](LICENSE).
+
+These are not covered by it and belong to their owners:
+
+- **Office directory** (`data/govtech/`, `static/data/offices.json`,
+  `static/js/office-contacts.js`): GovTech Nepal's Nepal Government Directory.
+- **Updates** (`static/data/updates.json`, `static/data/feed.xml`): the Nepal
+  Government Updates Portal.
+- **Logos** (`static/img/logos/`): the Government of Nepal and the offices named.
+- **Photo** of Mount Everest, loaded from Wikimedia Commons: CC BY-SA 2.0, as credited above.
