@@ -86,6 +86,7 @@
   let PLACES = [];
 
   const norm = (s) => " " + String(s).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim() + " ";
+  const safeUrl = (u) => window.NG.safeUrl(u);
   const host = (u) => u.replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0];
   const districtName = (d) => (lang() === "ne" && DATA && DATA.districts[d]) || d;
   const provinceName = (p) => (lang() === "ne" && PROVINCE_NE[p]) || p;
@@ -241,7 +242,7 @@
 
     const actions = [
       call ? `<a class="btn btn-navy" href="tel:${esc(call[1])}" title="${esc(call[0])}">${ICON_PHONE}<span>${esc(prettyTel(call[1]))}</span></a>` : "",
-      o.w ? `<a class="btn btn-soft ext" href="${esc(o.w)}" rel="noopener"><span>${esc(host(o.w))}</span></a>` : "",
+      safeUrl(o.w) ? `<a class="btn btn-soft ext" href="${esc(o.w)}" rel="noopener"><span>${esc(host(o.w))}</span></a>` : "",
       o.em && o.em.length ? `<a class="btn btn-soft btn-icon" href="mailto:${esc(o.em[0])}" aria-label="${esc(tr(T.email))} ${esc(o.em[0])}" title="${esc(o.em[0])}">${ICON_MAIL}</a>` : "",
     ].join("");
 
@@ -250,7 +251,7 @@
     if (o.ph) rows.push([tr(T.phone), phoneList(o.ph)]);
     if (o.tf) rows.push([tr(T.tollFree), phoneList(o.tf)]);
     if (o.em) rows.push([tr(T.email), mailList(o.em)]);
-    if (o.wa) rows.push([tr(T.whatsapp), `<a href="${esc(o.wa)}" rel="noopener">${esc(o.wa.replace("https://", ""))}</a>`]);
+    if (safeUrl(o.wa)) rows.push([tr(T.whatsapp), `<a href="${esc(o.wa)}" rel="noopener">${esc(o.wa.replace("https://", ""))}</a>`]);
     for (const role of Object.keys(ROLE)) {
       const p = o.pp && o.pp[role];
       if (!p) continue;
@@ -263,7 +264,7 @@
         g.ph ? phoneList(g.ph) : "", g.em ? mailList(g.em) : ""].filter(Boolean).join("<br>")]);
     }
     const status = tr(STATUS[o.s] || STATUS.listed);
-    const read = o.src ? `<a href="${esc(o.src)}" rel="noopener">${esc(dateText(o.r))}</a>` : esc(dateText(o.r));
+    const read = safeUrl(o.src) ? `<a href="${esc(o.src)}" rel="noopener">${esc(dateText(o.r))}</a>` : esc(dateText(o.r));
     const source = tr(T.readOn).replace("{status}", esc(status)).replace("{date}", read) + (o.et ? ` ${esc(tr(T.translated))}` : "");
 
     return `<article class="office" id="o-${esc(o.id)}">
@@ -279,7 +280,7 @@
 
   function chatBlock(res) {
     const head = res.district ? tr(T.near).replace("{place}", districtName(res.district)) : tr(T.matching);
-    const href = res.district ? `${ROOT}offices/?district=${encodeURIComponent(res.district)}` : `${ROOT}offices/?find=${encodeURIComponent(res.q)}`;
+    const href = res.district ? `${ROOT}offices/#district=${encodeURIComponent(res.district)}` : `${ROOT}offices/#find=${encodeURIComponent(res.q)}`;
     const more = res.total > res.hits.length
       ? `<a class="dir-more" href="${href}">${esc(tr(T.seeAll).replace("{n}", digits(res.total.toLocaleString("en-IN"))))}</a>` : "";
     return `<section class="answer-offices"><h4>${esc(head)}</h4><div class="office-list compact">${res.hits.map(card).join("")}</div>${more}${creditLine()}</section>`;

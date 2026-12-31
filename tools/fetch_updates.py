@@ -30,6 +30,12 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "static" / "data"
 API = "https://nepal.gov.np/api"
 PORTAL = "https://nepal.gov.np"
+
+
+def web(url):
+    """A link from the portal's data, kept only if it's an http(s) address: anything
+    else (javascript:, data:) would run in the page when someone clicks it."""
+    return url.strip() if isinstance(url, str) and re.match(r"https?://", url.strip(), re.I) else ""
 UA = "nepal-gov-np-concept/0.1 (build-time feed)"
 MAX_AGE = 15 * 60          # seconds between fetches
 POSTS, LOKSEWA = 14, 8     # how many of each to keep
@@ -95,7 +101,7 @@ def office_for(name_en, cards, hint=None):
         if s > score:
             best, score = c, s
     if best and score >= 0.6:
-        return {"en": best["name_en"] if hint else (name_en or best["name_en"]), "ne": best["name"], "url": best["website"]}
+        return {"en": best["name_en"] if hint else (name_en or best["name_en"]), "ne": best["name"], "url": web(best["website"])}
     return {"en": name_en, "ne": name_en, "url": ""}
 
 
@@ -152,7 +158,7 @@ def notices(cards):
             "text": {"en": text_en or text_ne, "ne": text_ne or text_en},
             "office": office, "logo": logo_for(office["en"]),
             "at": n.get("publishedAt") or n.get("updatedAtSource"),
-            "link": n.get("sourceUrl") or f"{PORTAL}/notices/{n['id']}", "attachments": [],
+            "link": web(n.get("sourceUrl")) or f"{PORTAL}/notices/{n['id']}", "attachments": [],
         })
     return out
 
@@ -161,7 +167,7 @@ def loksewa(cards):
     office = office_for("Public Service Commission", cards, hint="Public Service Commission")
     out = []
     for n in get("/loksewa").get("items", [])[:LOKSEWA]:
-        url = n.get("fileUrl") or "https://psc.gov.np"
+        url = web(n.get("fileUrl")) or "https://psc.gov.np"
         title_en, title_ne = tidy_title(n.get("titleEn") or n.get("title")), tidy_title(n.get("titleNe") or n.get("title"))
         out.append({
             # When there is no English title, the Nepali one stands in: mark it as Nepali text.

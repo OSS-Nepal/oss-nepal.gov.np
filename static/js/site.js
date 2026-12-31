@@ -104,6 +104,8 @@
   function normalise(text) {
     return " " + text.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim() + " ";
   }
+  // Links from outside data go in an href only if they're web addresses.
+  const safeUrl = (u) => (typeof u === "string" && /^https?:\/\//i.test(u.trim()) ? u.trim() : "");
   const serviceById = (id) => KB.services.find((s) => s.id === id);
   const topicById = (id) => (KB.topics || []).find((t) => t.id === id);
   // A guide or a topic: both have a title, an office and related guides.
@@ -178,7 +180,7 @@
   }
 
   function answerLink(q) {
-    return new URL(`${ROOT}?q=${encodeURIComponent(q)}`, location.href).href;
+    return new URL(`${ROOT}#q=${encodeURIComponent(q)}`, location.href).href;
   }
   function actions(q) {
     return `<div class="answer-actions" data-feedback>
@@ -206,7 +208,7 @@
     const office = KB.offices[officeId];
     const seal = sealFor(officeId);
     if (office.local) {
-      return `<a class="source-card" href="${ROOT}offices/?level=local">
+      return `<a class="source-card" href="${ROOT}offices/#level=local">
         <span class="rm-seal">${seal}</span>
         <span class="source-meta"><span class="source-label">${esc(tr(UI.directory))}</span><span class="source-name">${esc(tr(UI.findPalika))}</span><span class="source-url">Nepal.gov.np/offices</span></span>
         <span class="source-go btn btn-navy">${esc(tr(UI.open))}</span></a>`;
@@ -216,7 +218,7 @@
         <span class="source-meta"><span class="source-label">${esc(tr(label || UI.source))}</span><span class="source-name">${esc(tr(office))}</span><span class="source-url">${esc(domain(office.url))}</span></span>
         <span class="source-go btn btn-navy">${esc(tr(UI.open))}</span></a>`;
   }
-  const searchLinks = (q) => `<p class="answer-note"><a href="${ROOT}offices/?find=${encodeURIComponent(q)}">${esc(tr(UI.searchOffices).replace("{q}", q))}</a> · <a href="${ROOT}services/">${esc(tr(UI.browse))}</a></p>`;
+  const searchLinks = (q) => `<p class="answer-note"><a href="${ROOT}offices/#find=${encodeURIComponent(q)}">${esc(tr(UI.searchOffices).replace("{q}", q))}</a> · <a href="${ROOT}services/">${esc(tr(UI.browse))}</a></p>`;
 
   function renderAnswer(turn) {
     const r = turn.res;
@@ -230,7 +232,7 @@
       const lead = r.word ? tr(UI.clarifyWord).replace("{w}", r.word) : tr(UI.clarifyBody);
       return `<article class="answer answer--clarify"><h3 class="answer-title">${esc(tr(UI.clarifyTitle))}</h3>
         <p class="answer-summary">${esc(lead)}</p>${choiceRows(r.choices)}
-        <p class="answer-note answer-none">${esc(tr(UI.noneOfThese))} <a href="${ROOT}offices/?find=${encodeURIComponent(turn.q)}">${esc(tr(UI.searchOffices).replace("{q}", turn.q))}</a> · <a href="${ROOT}services/">${esc(tr(UI.browse))}</a></p>
+        <p class="answer-note answer-none">${esc(tr(UI.noneOfThese))} <a href="${ROOT}offices/#find=${encodeURIComponent(turn.q)}">${esc(tr(UI.searchOffices).replace("{q}", turn.q))}</a> · <a href="${ROOT}services/">${esc(tr(UI.browse))}</a></p>
         ${actions(turn.q)}</article>`;
     }
 
@@ -238,8 +240,8 @@
       const t = topicById(r.id);
       const office = KB.offices[t.office];
       const find = t.level === "local"
-        ? `<a href="${ROOT}offices/?level=local">${esc(tr(UI.findPalika))}</a>`
-        : t.find ? `<a href="${ROOT}offices/?find=${encodeURIComponent(t.find.en)}">${esc(tr(UI.findNear).replace("{kind}", tr(t.find)))}</a>` : "";
+        ? `<a href="${ROOT}offices/#level=local">${esc(tr(UI.findPalika))}</a>`
+        : t.find ? `<a href="${ROOT}offices/#find=${encodeURIComponent(t.find.en)}">${esc(tr(UI.findNear).replace("{kind}", tr(t.find)))}</a>` : "";
       return `<article class="answer">
         <p class="answer-office"><span class="rm-seal">${sealFor(t.office)}</span>${esc(tr(office))}</p>
         <h3 class="answer-title">${esc(tr(t.title))}</h3>
@@ -314,12 +316,18 @@
     if (last && scroller) scroller.scrollTop = last.offsetTop - 12;
   }
 
-  // The chat has its own address (?q=…), so Back closes it and a link reopens it.
+  // The chat has its own address, so Back closes it and a link reopens it. The question
+  // goes after "#" (#q=…), which browsers never send to a server or to the next site.
   function chatURL(q) {
     const u = new URL(location.href);
     u.searchParams.delete("service");
-    if (q) u.searchParams.set("q", q); else u.searchParams.delete("q");
+    u.searchParams.delete("q");
+    u.hash = q ? `q=${encodeURIComponent(q)}` : "";
     return u;
+  }
+  function questionInHash() {
+    if (!location.hash.startsWith("#q=")) return "";
+    try { return decodeURIComponent(location.hash.slice(3)); } catch (e) { return ""; }
   }
   function setHistory(q, push) {
     try { history[push ? "pushState" : "replaceState"]({ ngChat: true }, "", chatURL(q)); } catch (e) { /* opened from a file */ }
@@ -757,12 +765,16 @@
   updateAskbar();
 
   const params = new URLSearchParams(location.search);
+  // ?q= still works for old links and for the ask form without JavaScript; it's moved to #q= at once.
+  const asked = questionInHash() || params.get("q");
   if (params.get("service")) askService(params.get("service"), true);
-  else if (params.get("q")) ask(params.get("q"), null, null, true);
+  else if (asked) ask(asked, null, null, true);
+  // A #q= link opened while already on the page.
+  window.addEventListener("hashchange", () => { const q = questionInHash(); if (q && !chatOpen) ask(q, null, null, true); });
   if (location.hash && $("[data-services]")) {
     const row = document.getElementById(location.hash.slice(1));
     if (row) row.scrollIntoView();
   }
 
-  window.NG = { ask, askService, lang, tr, digits, esc, normalise, domain, sealFor, reducedMotion, showSheet, hideSheet, examples: () => EXAMPLES[lang()] };
+  window.NG = { ask, askService, lang, tr, digits, esc, normalise, domain, safeUrl, sealFor, reducedMotion, showSheet, hideSheet, examples: () => EXAMPLES[lang()] };
 })();

@@ -35,7 +35,8 @@
   let shown = PAGE;
   let ready = false;
 
-  const params = new URLSearchParams(location.search);
+  // Filters live after "#" (#find=…&district=…), so a search never reaches a server; old ?find= links still work.
+  const params = new URLSearchParams(location.hash.length > 1 ? location.hash.slice(1) : location.search);
   q.value = params.get("find") || "";
 
   function fillSelect(sel, items, allLabel, value) {
@@ -55,9 +56,12 @@
 
   function syncURL() {
     const u = new URL(location.href);
+    const h = new URLSearchParams();
     for (const [k, v] of [["find", q.value.trim()], ["level", level.value], ["province", province.value], ["district", district.value]]) {
-      if (v) u.searchParams.set(k, v); else u.searchParams.delete(k);
+      u.searchParams.delete(k);
+      if (v) h.set(k, v);
     }
+    u.hash = h.toString();
     try { history.replaceState(history.state, "", u); } catch (e) { /* opened from a file */ }
   }
 

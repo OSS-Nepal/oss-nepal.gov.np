@@ -186,8 +186,10 @@
   let readerId = null;
 
   function readerHTML(it) {
-    const host = it.office.url ? it.office.url.replace(/^https?:\/\//, "").replace(/\/$/, "") : "";
-    const files = it.attachments.filter((a) => a.url !== it.link);
+    const officeUrl = window.NG.safeUrl(it.office.url);
+    const host = officeUrl ? officeUrl.replace(/^https?:\/\//, "").replace(/\/$/, "") : "";
+    const safe = window.NG.safeUrl;
+    const files = it.attachments.filter((a) => safe(a.url) && a.url !== it.link);
     return `<div class="reader-head">
         <span class="feed-avatar">${sealFor(it.logo)}</span>
         <div><p class="feed-office">${esc(officeName(it))}</p><p class="feed-when"><time datetime="${esc(it.at)}">${esc(when(it.at))}</time></p></div>
@@ -197,13 +199,13 @@
       <h2 class="reader-title" id="reader-title">${text(it, "title")}</h2>
       <p class="reader-body">${body(it)}</p>
       ${files.length ? `<h3 class="reader-files-title">${esc(tr(T.files))}</h3><ul class="reader-files">${files.map((a) => `<li><a class="ext" href="${esc(a.url)}" rel="noopener">${esc(a.name)}</a></li>`).join("")}</ul>` : ""}
-      ${host ? `<a class="source-card" href="${esc(it.office.url)}" rel="noopener">
+      ${host ? `<a class="source-card" href="${esc(officeUrl)}" rel="noopener">
         <span class="rm-seal">${sealFor(it.logo)}</span>
         <span class="source-meta"><span class="source-label">${esc(tr(T.source))}</span><span class="source-name">${esc(officeName(it))}</span><span class="source-url">${esc(host)}</span></span>
         <span class="source-go btn btn-navy">${esc(tr(T.open))}</span>
       </a>` : ""}
       <div class="reader-foot"><p data-feed-source></p>
-        <a class="btn btn-navy ext" href="${esc(it.link)}" rel="noopener">${esc(tr(T.original))}</a>
+        ${safe(it.link) ? `<a class="btn btn-navy ext" href="${esc(safe(it.link))}" rel="noopener">${esc(tr(T.original))}</a>` : ""}
         <button class="btn btn-soft" type="button" data-share="${esc(it.id)}">${esc(tr(T.share))}</button></div>`;
   }
 
