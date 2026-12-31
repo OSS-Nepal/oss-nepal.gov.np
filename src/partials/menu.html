@@ -2,17 +2,17 @@
   <div class="sheet-scrim" data-menu-close></div>
   <div class="sheet">
     <div class="sheet-head">
-      <a class="brand" href="{{root}}"><span class="flag-wrap">{{> flag}}</span><span class="brand-word" id="menu-title">Nepal.gov.np</span></a>
+      <a class="brand" href="{{home}}"><span class="flag-wrap">{{> flag}}</span><span class="brand-word" id="menu-title">Nepal.gov.np</span></a>
       <button class="close-btn" type="button" data-menu-close data-aria-en="Close menu" data-aria-ne="मेनु बन्द गर्नुहोस्" aria-label="Close menu">{{> icon-close}}</button>
     </div>
     <nav aria-label="Main">
       <ul class="menu-links">
-        <li><a href="{{root}}"{{nav_home}}><span lang="en">Home</span><span lang="ne">गृहपृष्ठ</span></a></li>
-        <li><a href="{{root}}how-it-works/"{{nav_how}}><span lang="en">How it works</span><span lang="ne">यो कसरी काम गर्छ</span></a></li>
-        <li><a href="{{root}}services/"{{nav_services}}><span lang="en">Services</span><span lang="ne">सेवाहरू</span></a></li>
-        <li><a href="{{root}}offices/"{{nav_offices}}><span lang="en">Offices</span><span lang="ne">कार्यालयहरू</span></a></li>
-        <li><a href="{{root}}passport/"{{nav_passport}}><span lang="en">e-Passport</span><span lang="ne">ई-राहदानी</span></a></li>
-        <li><a href="{{root}}updates/"{{nav_updates}}><span lang="en">Live updates</span><span lang="ne">ताजा सूचना</span></a></li>
+        <li><a href="{{home}}"{{nav_home}}><span lang="en">Home</span><span lang="ne">गृहपृष्ठ</span></a></li>
+        <li><a href="{{home}}how-it-works/"{{nav_how}}><span lang="en">How it works</span><span lang="ne">यो कसरी काम गर्छ</span></a></li>
+        <li><a href="{{home}}services/"{{nav_services}}><span lang="en">Services</span><span lang="ne">सेवाहरू</span></a></li>
+        <li><a href="{{home}}offices/"{{nav_offices}}><span lang="en">Offices</span><span lang="ne">कार्यालयहरू</span></a></li>
+        <li><a href="{{home}}passport/"{{nav_passport}}><span lang="en">e-Passport</span><span lang="ne">ई-राहदानी</span></a></li>
+        <li><a href="{{home}}updates/"{{nav_updates}}><span lang="en">Live updates</span><span lang="ne">ताजा सूचना</span></a></li>
       </ul>
     </nav>
     <div class="menu-foot">
@@ -23,7 +23,7 @@
         <a href="tel:1111"><b>1111</b><span lang="en">Hello Sarkar</span><span lang="ne">हेलो सरकार</span></a>
       </div>
       <div class="btn-row">
-        <button class="btn btn-soft" type="button" data-action="lang">{{> lang-label}}</button>
+        <a class="btn btn-soft" href="{{alt}}" hreflang="{{alt_lang}}" data-action="lang">{{> lang-label}}</a>
       </div>
       <p lang="en">A concept redesign of nepal.gov.np. Not an official government service.</p>
       <p lang="ne">nepal.gov.np को अवधारणात्मक पुनर्डिजाइन। आधिकारिक सरकारी सेवा होइन।</p>

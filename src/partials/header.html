@@ -1,7 +1,7 @@
 <header class="topbar">
-  <a class="brand" href="{{root}}"{{nav_home}}><span class="flag-wrap">{{> flag}}</span><span class="brand-word">Nepal.gov.np</span></a>
+  <a class="brand" href="{{home}}"{{nav_home}}><span class="flag-wrap">{{> flag}}</span><span class="brand-word">Nepal.gov.np</span></a>
   <div class="nav-actions">
-    <button class="pill-btn pill-line" type="button" data-action="lang" data-aria-en="Read this site in Nepali" data-aria-ne="यो साइट अङ्ग्रेजीमा हेर्नुहोस्" aria-label="Read this site in Nepali">{{> lang-label}}</button>
+    <a class="pill-btn pill-line" href="{{alt}}" hreflang="{{alt_lang}}" data-action="lang" data-aria-en="Read this site in Nepali" data-aria-ne="यो साइट अङ्ग्रेजीमा हेर्नुहोस्" aria-label="Read this site in Nepali">{{> lang-label}}</a>
     <button class="pill-btn pill-navy" type="button" data-menu-open aria-haspopup="dialog" aria-controls="menu"><span lang="en">Menu</span><span lang="ne">मेनु</span></button>
   </div>
 </header>

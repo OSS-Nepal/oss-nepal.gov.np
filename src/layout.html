@@ -1,31 +1,35 @@
 <!DOCTYPE html>
-<html lang="ne" data-lang="ne" data-root="{{root}}" data-page="{{page}}" data-title-en="{{title_en}}" data-title-ne="{{title_ne}}">
+<html lang="{{lang}}" data-lang="{{lang}}" data-root="{{root}}" data-home="{{home}}" data-alt="{{alt}}" data-page="{{page}}" data-title-en="{{title_en}}" data-title-ne="{{title_ne}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{title_ne}}</title>
+<title>{{title}}</title>
 <meta name="description" content="{{description}}">
 <meta name="referrer" content="strict-origin">
+{{head_meta}}
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="{{root}}assets/img/flag.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{root}}assets/img/apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="Nepal.gov.np: updates" href="{{root}}updates/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://upload.wikimedia.org">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Mukta:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Tiro+Devanagari+Hindi&display=swap">
 <link rel="stylesheet" href="{{root}}assets/css/site.css">
 <script>
-  /* Set the language before first paint to avoid a flash. */
+  /* Each language has its own address: Nepali at /…/, English at /en/…/. ?lang=… opens the
+     other one, and someone who chose English before goes straight to it from the Nepali home page. */
   (function () {
-    var d = document.documentElement, l;
-    try { l = localStorage.getItem("ng-lang"); } catch (e) {}
-    var q = new URLSearchParams(location.search).get("lang");
-    if (q === "en" || q === "ne") l = q;
-    /* Nepali first: English only when someone has chosen it (saved) or asked for it (?lang=en). */
-    if (l !== "en" && l !== "ne") l = "ne";
-    d.lang = l; d.dataset.lang = l;
-    var title = l === "ne" ? d.dataset.titleNe : d.dataset.titleEn;
-    if (title) document.title = title;
+    var d = document.documentElement, l = d.dataset.lang, other = l === "ne" ? "en" : "ne", want = null, saved = null;
+    try { want = new URLSearchParams(location.search).get("lang"); } catch (e) {}
+    try { saved = localStorage.getItem("ng-lang"); } catch (e) {}
+    if (want === other || (!want && saved === "en" && l === "ne" && d.dataset.page === "index")) {
+      var u = new URL(d.dataset.alt, location.href), q = new URLSearchParams(location.search);
+      q.delete("lang");
+      if (location.protocol === "file:" && /\/$/.test(u.pathname)) u.pathname += "index.html";
+      u.search = q.toString(); u.hash = location.hash;
+      location.replace(u.href);
+      return;
+    }
     /* Motion runs only when the person hasn't asked for less of it (see motion.js). */
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) d.classList.add("motion");
     /* The hero's entrance waits for the display fonts (at most 1.2 s), so headings never flash in a stand-in serif. */

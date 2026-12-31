@@ -9,6 +9,7 @@
   if (!NG) return;
   const { esc, tr, lang, digits } = NG;
   const ROOT = document.documentElement.dataset.root || "/"; // "./" or "../": pages and assets are relative
+  const HOME = document.documentElement.dataset.home || ROOT; // the root of this language: "./" or "./en/" and so on
 
   const PROVINCE_NE = { Koshi: "कोशी", Madhesh: "मधेश", Bagmati: "बागमती", Gandaki: "गण्डकी", Lumbini: "लुम्बिनी", Karnali: "कर्णाली", Sudurpashchim: "सुदूरपश्चिम" };
   const CATEGORY = {
@@ -280,7 +281,7 @@
 
   function chatBlock(res) {
     const head = res.district ? tr(T.near).replace("{place}", districtName(res.district)) : tr(T.matching);
-    const href = res.district ? `${ROOT}offices/#district=${encodeURIComponent(res.district)}` : `${ROOT}offices/#find=${encodeURIComponent(res.q)}`;
+    const href = res.district ? `${HOME}offices/#district=${encodeURIComponent(res.district)}` : `${HOME}offices/#find=${encodeURIComponent(res.q)}`;
     const more = res.total > res.hits.length
       ? `<a class="dir-more" href="${href}">${esc(tr(T.seeAll).replace("{n}", digits(res.total.toLocaleString("en-IN"))))}</a>` : "";
     return `<section class="answer-offices"><h4>${esc(head)}</h4><div class="office-list compact">${res.hits.map(card).join("")}</div>${more}${creditLine()}</section>`;

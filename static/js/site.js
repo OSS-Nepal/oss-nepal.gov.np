@@ -5,6 +5,7 @@
 
   const root = document.documentElement;
   const ROOT = document.documentElement.dataset.root || "/"; // "./" or "../": pages and assets are relative
+  const HOME = document.documentElement.dataset.home || ROOT; // the root of this language: "./" or "./en/" and so on
   const KB = window.NG_KB;
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
   const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
@@ -61,6 +62,7 @@
     findPalika: { en: "Find your palika", ne: "आफ्नो पालिका खोज्नुहोस्" },
     directory: { en: "Office directory", ne: "कार्यालय निर्देशिका" },
     guide: { en: "Guide", ne: "जानकारी" },
+    otherGroup: { en: "Who handles what", ne: "कुन काम कसले हेर्छ" },
   };
 
   const ICON = {
@@ -92,12 +94,18 @@
     const title = l === "ne" ? root.dataset.titleNe : root.dataset.titleEn;
     if (title) document.title = title;
   }
-  function setLang(l) {
-    root.dataset.lang = l;
-    root.lang = l;
-    try { localStorage.setItem("ng-lang", l); } catch (e) { /* private mode */ }
-    applyLangAttributes();
-    document.dispatchEvent(new CustomEvent("ng:lang", { detail: l }));
+  // Each language has its own address (/…/ and /en/…/): the language button opens the other
+  // one, carrying over the chat's question (#q=…) and anything else in the address.
+  function switchLang() {
+    const next = lang() === "ne" ? "en" : "ne";
+    try { localStorage.setItem("ng-lang", next); } catch (e) { /* private mode */ }
+    const u = new URL(root.dataset.alt || "./", location.href);
+    if (location.protocol === "file:" && u.pathname.endsWith("/")) u.pathname += "index.html";
+    const params = new URLSearchParams(location.search);
+    params.delete("lang");
+    u.search = params.toString();
+    u.hash = location.hash;
+    location.href = u.href;
   }
 
   /* ---------- Matching ---------- */
@@ -180,12 +188,18 @@
   }
 
   function answerLink(q) {
-    return new URL(`${ROOT}#q=${encodeURIComponent(q)}`, location.href).href;
+    return new URL(`${HOME}#q=${encodeURIComponent(q)}`, location.href).href;
   }
-  function actions(q) {
+  // The address of a guide's or topic's own page (see tools/seo.py).
+  const pageFor = (id) => (id === "passport" ? "passport/" : `services/${id}/`);
+  function actions(turn) {
+    const r = turn.res || {};
+    const link = (r.kind === "answer" || r.kind === "topic") && r.id
+      ? new URL(`${HOME}${pageFor(r.id)}`, location.href).href
+      : answerLink(turn.q);
     return `<div class="answer-actions" data-feedback>
       <span class="fb-group"><button type="button" data-fb aria-label="${esc(tr(UI.helpful))}">${ICON.up}</button><button type="button" data-fb aria-label="${esc(tr(UI.notHelpful))}"><span style="display:grid;transform:rotate(180deg)">${ICON.up}</span></button></span>
-      <button class="fb-solo" type="button" data-copy="${esc(answerLink(q))}" aria-label="${esc(tr(UI.copyLink))}">${ICON.link}</button>
+      <button class="fb-solo" type="button" data-copy="${esc(link)}" aria-label="${esc(tr(UI.copyLink))}">${ICON.link}</button>
       <span class="fb-status" role="status"></span></div>`;
   }
 
@@ -208,7 +222,7 @@
     const office = KB.offices[officeId];
     const seal = sealFor(officeId);
     if (office.local) {
-      return `<a class="source-card" href="${ROOT}offices/#level=local">
+      return `<a class="source-card" href="${HOME}offices/#level=local">
         <span class="rm-seal">${seal}</span>
         <span class="source-meta"><span class="source-label">${esc(tr(UI.directory))}</span><span class="source-name">${esc(tr(UI.findPalika))}</span><span class="source-url">Nepal.gov.np/offices</span></span>
         <span class="source-go btn btn-navy">${esc(tr(UI.open))}</span></a>`;
@@ -218,7 +232,7 @@
         <span class="source-meta"><span class="source-label">${esc(tr(label || UI.source))}</span><span class="source-name">${esc(tr(office))}</span><span class="source-url">${esc(domain(office.url))}</span></span>
         <span class="source-go btn btn-navy">${esc(tr(UI.open))}</span></a>`;
   }
-  const searchLinks = (q) => `<p class="answer-note"><a href="${ROOT}offices/#find=${encodeURIComponent(q)}">${esc(tr(UI.searchOffices).replace("{q}", q))}</a> · <a href="${ROOT}services/">${esc(tr(UI.browse))}</a></p>`;
+  const searchLinks = (q) => `<p class="answer-note"><a href="${HOME}offices/#find=${encodeURIComponent(q)}">${esc(tr(UI.searchOffices).replace("{q}", q))}</a> · <a href="${HOME}services/">${esc(tr(UI.browse))}</a></p>`;
 
   function renderAnswer(turn) {
     const r = turn.res;
@@ -232,16 +246,16 @@
       const lead = r.word ? tr(UI.clarifyWord).replace("{w}", r.word) : tr(UI.clarifyBody);
       return `<article class="answer answer--clarify"><h3 class="answer-title">${esc(tr(UI.clarifyTitle))}</h3>
         <p class="answer-summary">${esc(lead)}</p>${choiceRows(r.choices)}
-        <p class="answer-note answer-none">${esc(tr(UI.noneOfThese))} <a href="${ROOT}offices/#find=${encodeURIComponent(turn.q)}">${esc(tr(UI.searchOffices).replace("{q}", turn.q))}</a> · <a href="${ROOT}services/">${esc(tr(UI.browse))}</a></p>
-        ${actions(turn.q)}</article>`;
+        <p class="answer-note answer-none">${esc(tr(UI.noneOfThese))} <a href="${HOME}offices/#find=${encodeURIComponent(turn.q)}">${esc(tr(UI.searchOffices).replace("{q}", turn.q))}</a> · <a href="${HOME}services/">${esc(tr(UI.browse))}</a></p>
+        ${actions(turn)}</article>`;
     }
 
     if (r.kind === "topic") {
       const t = topicById(r.id);
       const office = KB.offices[t.office];
       const find = t.level === "local"
-        ? `<a href="${ROOT}offices/#level=local">${esc(tr(UI.findPalika))}</a>`
-        : t.find ? `<a href="${ROOT}offices/#find=${encodeURIComponent(t.find.en)}">${esc(tr(UI.findNear).replace("{kind}", tr(t.find)))}</a>` : "";
+        ? `<a href="${HOME}offices/#level=local">${esc(tr(UI.findPalika))}</a>`
+        : t.find ? `<a href="${HOME}offices/#find=${encodeURIComponent(t.find.en)}">${esc(tr(UI.findNear).replace("{kind}", tr(t.find)))}</a>` : "";
       return `<article class="answer">
         <p class="answer-office"><span class="rm-seal">${sealFor(t.office)}</span>${esc(tr(office))}</p>
         <h3 class="answer-title">${esc(tr(t.title))}</h3>
@@ -251,7 +265,7 @@
         ${contactBlock(t.office)}
         <p class="answer-note">${esc(tr(UI.topicNote))}</p>
         ${t.related && t.related.length ? `<div class="answer-related"><p>${esc(tr(UI.related))}</p>${chipsFor(t.related)}</div>` : ""}
-        ${actions(turn.q)}
+        ${actions(turn)}
       </article>`;
     }
 
@@ -266,14 +280,14 @@
         ${offices}
         ${sourceCard(s.office)}
         ${contactBlock(s.office)}
-        ${actions(turn.q)}
+        ${actions(turn)}
       </article>`;
     }
 
     const s = r.kind === "answer" && serviceById(r.id);
     if (!s && offices) {
       return `<article class="answer"><h3 class="answer-title">${esc(tr(UI.officesTitle))}</h3>
-        <p class="answer-summary">${esc(tr(UI.officesBody).replace("{n}", digits(D.total().toLocaleString("en-IN"))))}</p>${offices}${actions(turn.q)}</article>`;
+        <p class="answer-summary">${esc(tr(UI.officesBody).replace("{n}", digits(D.total().toLocaleString("en-IN"))))}</p>${offices}${actions(turn)}</article>`;
     }
     if (!s) {
       return `<div class="chat-empty"><h3>${esc(tr(UI.missTitle))}</h3><p>${esc(tr(UI.missBody))}</p>
@@ -294,7 +308,7 @@
       ${contactBlock(s.office)}
       <p class="answer-note">${esc(tr(UI.note))}</p>
       ${s.related.length ? `<div class="answer-related"><p>${esc(tr(UI.related))}</p>${chipsFor(s.related)}</div>` : ""}
-      ${actions(turn.q)}
+      ${actions(turn)}
     </article>`;
   }
 
@@ -500,20 +514,23 @@
     const q = filter ? normalise(filter.value).trim() : "";
     const hits = (s) => {
       if (!q) return true;
-      const hay = normalise([s.title.en, s.title.ne, s.summary.en, s.summary.ne, KB.offices[s.office].en, KB.offices[s.office].ne, s.keywords.join(" ")].join(" "));
+      const text = s.summary || s.about;
+      const hay = normalise([s.title.en, s.title.ne, text.en, text.ne, KB.offices[s.office].en, KB.offices[s.office].ne, s.keywords.join(" ")].join(" "));
       return q.split(" ").every((w) => hay.includes(w));
     };
-    const html = KB.groups.map((g) => {
-      const items = g.services.map(serviceById).filter((s) => s && hits(s));
+    const groups = KB.groups.concat([{ id: "other", title: UI.otherGroup, services: (KB.topics || []).map((t) => t.id) }]);
+    const html = groups.map((g) => {
+      const items = g.services.map(entryById).filter((s) => s && hits(s));
       if (!items.length) return "";
       const rows = items.map((s) => {
         const office = KB.offices[s.office];
+        const text = s.summary ? tr(s.summary) : tr(s.about);
         return `<li class="svc" id="${s.id}">
           <span class="rm-seal">${sealFor(s.office)}</span>
-          <div><h3>${esc(tr(s.title))}</h3><p>${esc(tr(s.summary))}</p></div>
+          <div><h3><a href="${HOME}${pageFor(s.id)}">${esc(tr(s.title))}</a></h3><p>${esc(text)}</p></div>
           <div class="svc-actions">
             <button class="btn btn-navy" type="button" data-service="${s.id}">${esc(tr(UI.seeSteps))}</button>
-            <a class="btn btn-soft ext" href="${office.url}" rel="noopener">${esc(domain(office.url))}</a>
+            ${office.url ? `<a class="btn btn-soft ext" href="${office.url}" rel="noopener">${esc(domain(office.url))}</a>` : ""}
           </div></li>`;
       }).join("");
       return `<section class="svc-group" aria-labelledby="g-${g.id}"><h2 id="g-${g.id}">${esc(tr(g.title))}</h2><ul class="svc-list">${rows}</ul></section>`;
@@ -695,7 +712,7 @@
       if (pop && !pop.hidden && !e.target.closest(".info-pop")) togglePop(false);
       return;
     }
-    if (t.matches("[data-action='lang']")) { setLang(lang() === "ne" ? "en" : "ne"); return; }
+    if (t.matches("[data-action='lang']")) { e.preventDefault(); switchLang(); return; }
     if (t.matches(".info-btn")) { togglePop(t.getAttribute("aria-expanded") !== "true"); return; }
     if (t.matches("[data-menu-open]")) { showSheet(menu); setTimeout(() => $(".close-btn", menu).focus(), 60); return; }
     if (t.matches("[data-menu-close]")) { hideSheet(menu); return; }

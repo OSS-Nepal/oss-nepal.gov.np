@@ -8,6 +8,7 @@
   const NG = window.NG;
   const { lang, tr, digits, esc, sealFor } = NG;
   const ROOT = document.documentElement.dataset.root || "/"; // "./" or "../": pages and assets are relative
+  const HOME = document.documentElement.dataset.home || ROOT; // the root of this language: "./" or "./en/" and so on
 
   const TYPES = {
     news: { en: "Update", ne: "अद्यावधिक" },
@@ -88,7 +89,7 @@
     return `<li class="feed-item${lead ? " is-lead" : ""}">
       <div class="feed-meta"><span class="feed-avatar">${sealFor(it.logo)}</span>
         <div><p class="feed-office">${esc(officeName(it))}</p><p class="feed-when"><time datetime="${esc(it.at)}">${esc(when(it.at))}</time></p></div></div>
-      <h3 class="feed-title"><a href="${ROOT}updates/#u-${esc(it.id)}" data-update="${esc(it.id)}">${text(it, "title")}</a></h3>
+      <h3 class="feed-title"><a href="${HOME}updates/#u-${esc(it.id)}" data-update="${esc(it.id)}">${text(it, "title")}</a></h3>
       <p class="feed-excerpt">${body(it)}</p>
       <div class="feed-foot"><span class="feed-type" data-type="${it.kind}">${esc(tr(TYPES[it.kind]))}</span>
         <button type="button" data-share="${esc(it.id)}">${esc(tr(T.share))}</button></div>
@@ -97,7 +98,7 @@
 
   // A calm row for everything after the lead stories.
   function row(it) {
-    return `<li class="feed-row"><a href="${ROOT}updates/#u-${esc(it.id)}" data-update="${esc(it.id)}">
+    return `<li class="feed-row"><a href="${HOME}updates/#u-${esc(it.id)}" data-update="${esc(it.id)}">
       <span class="feed-avatar">${sealFor(it.logo)}</span>
       <span class="feed-row-main"><span class="feed-row-title">${text(it, "title")}</span>
         <span class="feed-row-meta">${esc(officeName(it))}, <time datetime="${esc(it.at)}">${esc(when(it.at))}</time></span></span>
@@ -180,7 +181,7 @@
   }
 
   /* ---------- Reading an update ---------- */
-  const linkFor = (id) => new URL(`${ROOT}updates/#u-${id}`, location.href).href;
+  const linkFor = (id) => new URL(`${HOME}updates/#u-${id}`, location.href).href;
   const find = (id) => DATA && DATA.items.find((x) => x.id === id);
   let reader = null;
   let readerId = null;

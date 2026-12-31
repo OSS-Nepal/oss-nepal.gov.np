@@ -6,14 +6,15 @@ with "Namaste, Nepal." and a box where people describe what they need. Each answ
 gives the steps, the documents to bring, where to go, the office that runs the service
 and that office's own phone number and email.
 
-This is a design prototype, not an official government service. It opens in Nepali;
-English is a tap away (or `?lang=en`), and the choice is remembered.
+This is a design prototype, not an official government service. Every page exists in
+Nepali (`/…/`) and English (`/en/…/`); the language button opens the other one, and a
+choice of English is remembered on the home page.
 
 ## Run it
 
 ```sh
 python3 build.py                      # builds ./site from ./src, ./static and ./data
-python3 -m http.server 8080 -d site   # open http://localhost:8080 (pages at /, /services/, /offices/ …)
+python3 -m http.server 8080 -d site   # open http://localhost:8080 (Nepali at /, English at /en/)
 ```
 
 No dependencies. Python 3.8+ for the build, and Node.js for the chat checks it runs
@@ -41,9 +42,30 @@ One-time setup:
 | `/` (`index.html`) | Hero with the question box and drifting example questions, the National ID promo, the statement (its icons are buttons), two featured services, the "753 local governments" visual, privacy and sources, live updates, and emergency numbers. |
 | `/how-it-works/` | Why to trust the answers, the question-to-office walkthrough, tips, privacy, a sources table with the directory credit, and accessibility notes. |
 | `/services/` | Every service in the guide, grouped by life event, with a filter that accepts Nepali, romanised Nepali or English. |
-| `/offices/` | Search 3,317 government offices, from ministries to every palika, by name, place or kind (`land office Kaski`, `मालपोत`, `Pokhara`), filtered by level, province and district. Each office has tap-to-call, its website, officers and complaint channels, and the page and date its contacts came from. Search terms go in `?find=`. |
+| `/offices/` | Search 3,317 government offices, from ministries to every palika, by name, place or kind (`land office Kaski`, `मालपोत`, `Pokhara`), filtered by level, province and district. Each office has tap-to-call, its website, officers and complaint channels, and the page and date its contacts came from. Search terms go after `#` (`#find=…`), so they never reach a server. |
 | `/passport/` | Regular vs fast-track service, four steps, a document checklist for "myself / my child / I live abroad", a warning about agents (दलाल), and FAQ. |
+| `/services/<id>/` | A page for each guide and topic, made from `kb.js`: the same steps, documents, office and contacts as the chat's answer, readable without JavaScript. The e-Passport guide is `/passport/`. |
 | `/updates/` | Real updates from the Nepal Government Updates Portal (officials' posts, notices, Lok Sewa notices) with type tabs and an office filter; each opens in a reading panel with a link to its original and has its own address (`/updates/#u-…`). Below: live disaster alerts and today's exchange rates. RSS at `/updates/feed.xml`. |
+
+## Search, sharing and AI answers
+
+`tools/seo.py` writes what search engines, link previews and AI assistants read:
+
+- **Each page's `<head>`:** its own title and description in its language, the canonical
+  address, the other language's address (`hreflang`), Open Graph and Twitter card tags, and
+  structured data: the site, the page and its breadcrumbs, the steps of each guide (`HowTo`,
+  naming the office that provides the service) and the e-Passport FAQ (`FAQPage`).
+- **A page per guide and topic** (`/services/<id>/`), so the answers can be found and quoted
+  without running the chat.
+- **`sitemap.xml`** with both languages of every page, **`robots.txt`**, a **404 page**, and
+  **`llms.txt`** and **`llms-full.txt`**, plain-text summaries of the site and every guide
+  for AI assistants.
+- **Share images:** one per page, guide and topic (1200×630, in `static/img/og/`), and the
+  home-screen icon. After changing a title, redraw them with `node tools/og_images.mjs`
+  (it uses a local Chrome) and commit the images.
+
+Titles read "… | Nepal.gov.np (concept)", and the structured data names OSS Nepal as the
+publisher, so results never present the site as the government's own.
 
 ## How answers work
 
@@ -109,10 +131,13 @@ tools/gen_art.py            generates the flag, office logo partials, laurel and
 tools/build_offices.py      turns the directory into static/data/offices.json and static/js/office-contacts.js
 data/govtech/               GovTech Nepal's directory data, copied unchanged (see SOURCE.md there)
 src/layout.html             page shell
+src/404.html                the page for addresses that don't exist
 src/partials/               header, menu, footer, ask bar, chat page, statement icons, renders, generated SVGs
 src/pages/                  one file per page
 static/css/site.css         all styles, with the motion layer at the end
 static/img/logos/           office logos from their own websites (see SOURCES.md there)
+static/img/og/              share images, drawn by tools/og_images.mjs
+static/img/photos/          the Sagarmatha photo (credited below)
 static/js/site.js           language, menu, the chat page, voice input, tilt, services, sources
 static/js/directory.js      the office directory: loading, search, office cards
 static/js/offices.js        the Offices page
@@ -121,12 +146,15 @@ static/js/kb.js             what the chat knows: guides, topics, offices
 static/js/answer.js         how the chat decides: subject, task, and which kind of reply
 tools/chat_cases.json       questions the chat must handle, with the expected reply
 tools/test_chat.mjs         runs those cases and checks every title and keyword (build.py runs it)
+tools/seo.py                page metadata, structured data, guide pages, sitemap, robots.txt, llms.txt
+tools/kb_json.mjs           hands kb.js to build.py as data, for the guide pages
+tools/og_images.mjs         draws the share images and the home-screen icon with a local Chrome
 static/js/home.js           homepage statement and its buttons, logo wall, example questions
 static/js/updates.js        the updates feed and reading panel (real data from static/data/updates.json)
 static/js/live.js           live disaster alerts (BIPAD) and exchange rates (Nepal Rastra Bank), read in the browser
 tools/fetch_updates.py      fetches the real updates at build time; writes static/data/updates.json and feed.xml (RSS)
 static/js/front-door.js     the 753 palika dots that gather into the flag's sun
-site/                       build output: index.html at the root, each other page in its own folder (clean addresses)
+site/                       build output: Nepali pages at the root, English under en/, each page in its own folder
 ```
 
 ## Design
@@ -177,7 +205,7 @@ Modelled on america.gov's layout, finish and motion, made Nepali:
 - **Logos:** the offices' own marks; where each came from is in `static/img/logos/SOURCES.md`.
 - **Updates:** the [Nepal Government Updates Portal](https://nepal.gov.np/updates), fetched when the site is built. **Alerts:** [BIPAD](https://bipadportal.gov.np/), the government's disaster portal. **Exchange rates:** [Nepal Rastra Bank](https://www.nrb.org.np/forex/). The last two are read live in the browser.
 - **Photo:** Mount Everest as seen from Drukair, by shrimpo1967, edited by Papa Lima
-  Whiskey 2, CC BY-SA 2.0, via Wikimedia Commons. It is loaded from upload.wikimedia.org.
+  Whiskey 2, CC BY-SA 2.0, via Wikimedia Commons. Stored in `static/img/photos/`.
 
 ## License
 
@@ -190,4 +218,4 @@ These are not covered by it and belong to their owners:
 - **Updates** (`static/data/updates.json`, `static/data/feed.xml`): the Nepal
   Government Updates Portal.
 - **Logos** (`static/img/logos/`): the Government of Nepal and the offices named.
-- **Photo** of Mount Everest, loaded from Wikimedia Commons: CC BY-SA 2.0, as credited above.
+- **Photo** of Mount Everest (`static/img/photos/`), from Wikimedia Commons: CC BY-SA 2.0, as credited above.
