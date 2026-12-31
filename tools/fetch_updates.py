@@ -12,7 +12,7 @@ build.py runs this at most every 15 minutes; when the portal can't be reached, t
 saved copy stays in use.
 
     python3 tools/fetch_updates.py           # fetch now
-    NG_SITE_URL=https://example.org python3 build.py   # address used in the RSS feed
+    NG_SITE_URL=https://example.org python3 build.py   # RSS links (default: https:// + the domain in CNAME)
 """
 import hashlib
 import json
@@ -39,7 +39,11 @@ def web(url):
 UA = "nepal-gov-np-concept/0.1 (build-time feed)"
 MAX_AGE = 15 * 60          # seconds between fetches
 POSTS, LOKSEWA = 14, 8     # how many of each to keep
-SITE_URL = os.environ.get("NG_SITE_URL", "http://localhost:8080").rstrip("/")
+# The site's address for links in the RSS feed: NG_SITE_URL, else the domain in CNAME.
+_CNAME = ROOT / "CNAME"
+SITE_URL = (os.environ.get("NG_SITE_URL")
+            or (f"https://{_CNAME.read_text().strip()}" if _CNAME.exists() and _CNAME.read_text().strip() else "")
+            or "http://localhost:8080").rstrip("/")
 
 # The portal's short agency names, mapped to words that find the office in the directory.
 AGENCIES = {

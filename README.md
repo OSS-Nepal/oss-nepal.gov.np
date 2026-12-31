@@ -16,7 +16,23 @@ python3 build.py                      # builds ./site from ./src, ./static and .
 python3 -m http.server 8080 -d site   # open http://localhost:8080 (pages at /, /services/, /offices/ …)
 ```
 
-No dependencies. Python 3.8+ for the build. The browser does the rest.
+No dependencies. Python 3.8+ for the build, and Node.js for the chat checks it runs
+(skipped if Node isn't installed; `--skip-chat-tests` skips them on purpose). The browser
+does the rest.
+
+## Publish
+
+`.github/workflows/pages.yml` builds the site on GitHub and publishes it on GitHub Pages:
+on every push to `main`, and every hour so the updates feed stays current. The custom
+domain is in `CNAME` (`nepal.diwas.info.np`); the build copies it into the site and uses
+it for the links in the RSS feed.
+
+One-time setup:
+
+1. **DNS:** a `CNAME` record for `nepal` on `diwas.info.np`, pointing to `oss-nepal.github.io`.
+2. **GitHub:** Settings → Pages → Source: **GitHub Actions**, and Custom domain:
+   `nepal.diwas.info.np`. A site published by a workflow takes its domain from this
+   setting, not from the `CNAME` file. Once the certificate is issued, tick **Enforce HTTPS**.
 
 ## Pages
 

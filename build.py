@@ -65,6 +65,10 @@ def main():
     if OUT.exists():
         shutil.rmtree(OUT)
     shutil.copytree(ROOT / "static", OUT / "assets")
+    # GitHub Pages: the custom domain, and no Jekyll processing.
+    if (ROOT / "CNAME").exists():
+        shutil.copyfile(ROOT / "CNAME", OUT / "CNAME")
+    (OUT / ".nojekyll").write_text("")
 
     for page in sorted((SRC / "pages").glob("*.html")):
         meta, body = parse(page.read_text())
