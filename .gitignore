@@ -1,0 +1,7 @@
+# Build output: python3 build.py recreates it
+site/
+
+.DS_Store
+__pycache__/
+*.pyc
+node_modules/
